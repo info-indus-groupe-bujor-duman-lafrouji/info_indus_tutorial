@@ -1,0 +1,1785 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="fr" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulation du pentographe dans Gazebo &mdash; Documentation Pantographe robotisé avec Raspberry Pi 5 et ROS 2 1</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=3ddcd4e1" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=a12a2fe1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=30646c52"></script>
+      <script src="../_static/translations.js?v=e6b791cb"></script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Recherche" href="../search.html" />
+    <link rel="prev" title="Tests du modèle géométrique" href="p50s07_tests.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Pantographe robotisé avec Raspberry Pi 5 et ROS 2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Rechercher docs" aria-label="Rechercher docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Sommaire</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="p50s00_index.html">Système 5 barres de dessin robotisé avec Raspberry Pi et ROS 2</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="p50s00_index.html#demarche-du-projet">Démarche du projet</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="p50s01_material_description.html">Description du matériel de la plateforme système 5 barres</a></li>
+<li class="toctree-l3"><a class="reference internal" href="p50s02_mechanical_description.html">Description mécanique de la plateforme système 5 barres</a></li>
+<li class="toctree-l3"><a class="reference internal" href="p50s03_urdf.html">Visualisation du pentographe dans RViz</a></li>
+<li class="toctree-l3"><a class="reference internal" href="p50s04_kinematics.html">Modèles géométriques direct et inverse du système 5 barres</a></li>
+<li class="toctree-l3"><a class="reference internal" href="p50s06_ros2_package.html">Package ROS 2 : nœuds cinématiques du pantographe</a></li>
+<li class="toctree-l3"><a class="reference internal" href="p50s07_tests.html">Tests du modèle géométrique</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Simulation du pentographe dans Gazebo</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#objectif">1. Objectif</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#architecture-de-la-simulation">2. Architecture de la simulation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lancement-et-utilisation">3. Lancement et utilisation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mise-en-place-de-la-simulation">4. Mise en place de la simulation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Pantographe robotisé avec Raspberry Pi 5 et ROS 2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="p50s00_index.html">Système 5 barres de dessin robotisé avec Raspberry Pi et ROS 2</a></li>
+      <li class="breadcrumb-item active">Simulation du pentographe dans Gazebo</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/p00_pentographe/p50s10_gazebo.rst.txt" rel="nofollow"> Afficher la source de la page</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="simulation-du-pentographe-dans-gazebo">
+<span id="simulation-gazebo"></span><h1>Simulation du pentographe dans Gazebo<a class="headerlink" href="#simulation-du-pentographe-dans-gazebo" title="Lien vers cette rubrique"></a></h1>
+<section id="objectif">
+<h2>1. Objectif<a class="headerlink" href="#objectif" title="Lien vers cette rubrique"></a></h2>
+<p>L’objectif est de simuler le fonctionnement du pentographe dans Gazebo
+à partir d’une position cible du crayon.</p>
+<p>Contrairement à RViz, Gazebo permet de prendre en compte les propriétés
+physiques du mécanisme et de représenter sa chaîne cinématique fermée.</p>
+<p>Seules les deux articulations motorisées sont commandées. Les articulations
+passives évoluent sous l’effet des contraintes mécaniques du système.</p>
+<p>Cette simulation permet d’étudier le comportement du mécanisme avant son
+utilisation sur le système réel.</p>
+</section>
+<section id="architecture-de-la-simulation">
+<h2>2. Architecture de la simulation<a class="headerlink" href="#architecture-de-la-simulation" title="Lien vers cette rubrique"></a></h2>
+<p>La simulation réutilise la chaîne de commande décrite dans
+<a class="reference internal" href="p50s03_urdf.html#visualisation-rviz"><span class="std std-ref">Visualisation du pentographe dans RViz</span></a> jusqu’au nœud <code class="docutils literal notranslate"><span class="pre">joint_bridge</span></code>.
+En mode Gazebo, celui-ci transmet uniquement les deux angles moteurs
+aux contrôleurs de position via <code class="docutils literal notranslate"><span class="pre">ros_gz_bridge</span></code>. Le moteur physique
+calcule le mouvement des articulations passives.</p>
+<section id="schema-de-communication">
+<h3>2.1. Schéma de communication<a class="headerlink" href="#schema-de-communication" title="Lien vers cette rubrique"></a></h3>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../_images/schema_communication_gazebo.svg"><img alt="../_images/schema_communication_gazebo.svg" src="../_images/schema_communication_gazebo.svg" style="width: 50%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Schéma de communication pour la simulation du pentographe dans Gazebo.</span><a class="headerlink" href="#id1" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="role-des-differents-composants">
+<h3>2.2. Rôle des différents composants<a class="headerlink" href="#role-des-differents-composants" title="Lien vers cette rubrique"></a></h3>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Composant</p></th>
+<th class="head"><p>Fonction</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>RQT</p></td>
+<td><p>Publication de la position cible du crayon.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">joint_bridge</span></code></p></td>
+<td><p>Conversion des angles et publication des consignes des moteurs.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ros_gz_bridge</span></code></p></td>
+<td><p>Transmission des messages ROS 2 vers Gazebo.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">JointPositionController</span></code></p></td>
+<td><p>Asservissement en position des articulations motorisées.</p></td>
+</tr>
+<tr class="row-even"><td><p>Bullet</p></td>
+<td><p>Calcul du comportement physique du mécanisme.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Gazebo</p></td>
+<td><p>Simulation et visualisation du pentographe.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="topics-ros-2-et-gazebo-utilises">
+<h3>2.3. Topics ROS 2 et Gazebo utilisés<a class="headerlink" href="#topics-ros-2-et-gazebo-utilises" title="Lien vers cette rubrique"></a></h3>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Topic ROS 2</p></th>
+<th class="head"><p>Type de message</p></th>
+<th class="head"><p>Informations transmises</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/pen_target</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">geometry_msgs/msg/Point</span></code></p></td>
+<td><p>Position cible du crayon en mètres.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/pantograph_angles</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sensor_msgs/msg/JointState</span></code></p></td>
+<td><p>Orientations absolues des bras en radians.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/pentographe/moteur_gauche/cmd_pos</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">std_msgs/msg/Float64</span></code></p></td>
+<td><p>Consigne angulaire du moteur gauche en radians.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/pentographe/moteur_droit/cmd_pos</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">std_msgs/msg/Float64</span></code></p></td>
+<td><p>Consigne angulaire du moteur droit en radians.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Les deux topics de commande des moteurs sont transmis à Gazebo par
+<code class="docutils literal notranslate"><span class="pre">ros_gz_bridge</span></code>.</p>
+<p>Dans Gazebo, les topics portent les mêmes noms, mais utilisent le type
+de message <code class="docutils literal notranslate"><span class="pre">ignition.msgs.Double</span></code>.</p>
+</section>
+</section>
+<section id="lancement-et-utilisation">
+<h2>3. Lancement et utilisation<a class="headerlink" href="#lancement-et-utilisation" title="Lien vers cette rubrique"></a></h2>
+<section id="prerequis-et-installation-de-gazebo">
+<h3>3.1. Prérequis et installation de Gazebo<a class="headerlink" href="#prerequis-et-installation-de-gazebo" title="Lien vers cette rubrique"></a></h3>
+<p>La simulation a été développée sous Ubuntu 22.04 avec ROS 2 Humble
+et Gazebo Fortress.</p>
+<p>Installer les outils permettant la communication entre ROS 2 et Gazebo :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>ros-humble-ros-gz
+</pre></div>
+</div>
+<p>Installer également le moteur physique Bullet pour Gazebo Fortress :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>libignition-physics5-bullet
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Gazebo Fortress utilise la commande <code class="docutils literal notranslate"><span class="pre">ign</span> <span class="pre">gazebo</span></code>.
+Les versions plus récentes de Gazebo utilisent généralement
+la commande <code class="docutils literal notranslate"><span class="pre">gz</span> <span class="pre">sim</span></code>.</p>
+</div>
+</section>
+<section id="compilation-des-packages">
+<h3>3.2. Compilation des packages<a class="headerlink" href="#compilation-des-packages" title="Lien vers cette rubrique"></a></h3>
+<p>Depuis un terminal, se placer dans le workspace ROS 2 :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/info_indus/info_indus_tutorial/ros2_ws
+</pre></div>
+</div>
+<p>Charger l’environnement ROS 2 Humble :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>/opt/ros/humble/setup.bash
+</pre></div>
+</div>
+<p>Compiler les deux packages nécessaires :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>colcon<span class="w"> </span>build<span class="w"> </span>--packages-select<span class="w"> </span>pentographe_description<span class="w"> </span>pentographe_kinematics<span class="w"> </span>--symlink-install
+</pre></div>
+</div>
+<p>Charger l’environnement du workspace :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>install/setup.bash
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Le chemin <code class="docutils literal notranslate"><span class="pre">~/info_indus/info_indus_tutorial/</span></code> doit être adapté
+à l’emplacement du dépôt Git sur la machine utilisée.</p>
+</div>
+</section>
+<section id="lancement-de-la-simulation">
+<h3>3.3. Lancement de la simulation<a class="headerlink" href="#lancement-de-la-simulation" title="Lien vers cette rubrique"></a></h3>
+<p>Depuis le même terminal, lancer la simulation :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>launch<span class="w"> </span>pentographe_description<span class="w"> </span>simulation_gazebo.launch.py
+</pre></div>
+</div>
+<p>Ce fichier launch permet de démarrer automatiquement :</p>
+<ul class="simple">
+<li><p>L’environnement Gazebo avec le moteur physique Bullet.</p></li>
+<li><p>L’importation du modèle SDF du pentographe.</p></li>
+<li><p>Le bridge de communication ROS 2 / Gazebo.</p></li>
+<li><p>Le nœud de calcul du modèle géométrique inverse.</p></li>
+<li><p>Le nœud <code class="docutils literal notranslate"><span class="pre">joint_bridge</span></code> en mode Gazebo.</p></li>
+<li><p>L’interface de commande RQT.</p></li>
+</ul>
+<p>Attendre que le pentographe apparaisse dans la scène et que
+l’interface RQT soit ouverte.</p>
+<p>Si la simulation est en pause, cliquer sur le bouton Play
+dans Gazebo avant d’envoyer une position cible.</p>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../_images/gazebo_visualisation.png"><img alt="../_images/gazebo_visualisation.png" src="../_images/gazebo_visualisation.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Visualisation du pentographe dans Gazebo après le lancement de la simulation.</span><a class="headerlink" href="#id2" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="commande-de-la-position-du-crayon-depuis-rqt">
+<h3>3.4. Commande de la position du crayon depuis RQT<a class="headerlink" href="#commande-de-la-position-du-crayon-depuis-rqt" title="Lien vers cette rubrique"></a></h3>
+<p>La commande depuis RQT est identique à celle décrite dans
+<a class="reference internal" href="p50s03_urdf.html#visualisation-rviz"><span class="std std-ref">Visualisation du pentographe dans RViz</span></a> (partie 3.3). Publier une position cible sur
+<code class="docutils literal notranslate"><span class="pre">/pen_target</span></code> en mètres dans le repère <code class="docutils literal notranslate"><span class="pre">repere_pen</span></code>, avec Z = 0.
+Les contrôleurs déplacent progressivement les moteurs vers leurs consignes.</p>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="../_images/gazebo_commande_rqt.png"><img alt="../_images/gazebo_commande_rqt.png" src="../_images/gazebo_commande_rqt.png" style="width: 90%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Commande de la position cible du crayon depuis RQT et visualisation du mouvement dans Gazebo.</span><a class="headerlink" href="#id3" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="commande-de-la-position-du-crayon-depuis-un-terminal">
+<h3>3.5. Commande de la position du crayon depuis un terminal<a class="headerlink" href="#commande-de-la-position-du-crayon-depuis-un-terminal" title="Lien vers cette rubrique"></a></h3>
+<p>Il est également possible de commander le pentographe sans utiliser
+l’interface RQT.</p>
+<p>Ouvrir un nouveau terminal et exécuter :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/info_indus/info_indus_tutorial/ros2_ws
+
+<span class="nb">source</span><span class="w"> </span>/opt/ros/humble/setup.bash
+<span class="nb">source</span><span class="w"> </span>install/setup.bash
+
+ros2<span class="w"> </span>topic<span class="w"> </span>pub<span class="w"> </span>--once<span class="w"> </span>/pen_target<span class="w"> </span>geometry_msgs/msg/Point<span class="w"> </span><span class="s2">"{x: 0.10, y: 0.15, z: 0.0}"</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Si RQT publie déjà une position cible en continu, désactiver
+cette publication avant d’envoyer une commande depuis le terminal.</p>
+</div>
+</section>
+</section>
+<section id="mise-en-place-de-la-simulation">
+<h2>4. Mise en place de la simulation<a class="headerlink" href="#mise-en-place-de-la-simulation" title="Lien vers cette rubrique"></a></h2>
+<p>Cette partie présente les différentes étapes nécessaires à la création
+de la simulation Gazebo.</p>
+<p>Elle permet de comprendre, reproduire et modifier la solution développée.</p>
+<section id="organisation-des-fichiers">
+<h3>4.1. Organisation des fichiers<a class="headerlink" href="#organisation-des-fichiers" title="Lien vers cette rubrique"></a></h3>
+<p>La simulation utilise principalement les fichiers suivants :</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ros2_ws/src/
+├── pentographe_description/
+│   ├── config/
+│   │   └── pentographe.perspective
+│   ├── launch/
+│   │   └── simulation_gazebo.launch.py
+│   ├── meshes/
+│   │   ├── base.dae
+│   │   ├── link1.dae
+│   │   ├── link2.dae
+│   │   ├── link3.dae
+│   │   └── link4.dae
+│   ├── pentographe_description/
+│   │   └── joint_bridge.py
+│   ├── sdf/
+│   │   └── pentographe.sdf
+│   ├── worlds/
+│   │   └── pentographe_world.sdf
+│   ├── setup.py
+│   └── package.xml
+│
+└── pentographe_kinematics/
+    ├── config/
+    │   └── pentographe_creo.yaml
+    └── launch/
+        └── rviz_joint_state.launch.py
+</pre></div>
+</div>
+<p>Les modèles 3D et le nœud de conversion des angles sont communs
+aux solutions RViz et Gazebo.</p>
+</section>
+<section id="creation-du-modele-sdf">
+<h3>4.2. Création du modèle SDF<a class="headerlink" href="#creation-du-modele-sdf" title="Lien vers cette rubrique"></a></h3>
+<section id="creation-du-fichier">
+<h4>Création du fichier<a class="headerlink" href="#creation-du-fichier" title="Lien vers cette rubrique"></a></h4>
+<p>Depuis le package <code class="docutils literal notranslate"><span class="pre">pentographe_description</span></code>, créer un dossier
+destiné aux modèles SDF :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/info_indus/info_indus_tutorial/ros2_ws/src/pentographe_description
+
+mkdir<span class="w"> </span>-p<span class="w"> </span>sdf
+</pre></div>
+</div>
+<p>Le modèle est enregistré dans le fichier :</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sdf/pentographe.sdf
+</pre></div>
+</div>
+<p>La version 1.9 du format SDF est utilisée.</p>
+</section>
+<section id="reutilisation-de-la-geometrie-urdf">
+<h4>Réutilisation de la géométrie URDF<a class="headerlink" href="#reutilisation-de-la-geometrie-urdf" title="Lien vers cette rubrique"></a></h4>
+<p>Les cinq corps, les modèles COLLADA, les décalages visuels et les quatre
+liaisons pivot reprennent la géométrie décrite dans
+<a class="reference internal" href="p50s03_urdf.html#visualisation-rviz"><span class="std std-ref">Visualisation du pentographe dans RViz</span></a> (partie 4.2). Les axes de rotation sont orientés
+suivant Y du modèle.</p>
+<p>Dans le SDF, les positions et orientations sont définies par la balise
+<code class="docutils literal notranslate"><span class="pre">&lt;pose&gt;</span></code> (x, y, z, roll, pitch, yaw), en mètres et radians. L’attribut
+<code class="docutils literal notranslate"><span class="pre">relative_to</span></code> permet de préciser le repère de référence.</p>
+<p>Par exemple, pour le modèle visuel du bras gauche :</p>
+<div class="literal-block-wrapper docutils container" id="id4">
+<div class="code-block-caption"><span class="caption-text">pentographe.sdf</span><a class="headerlink" href="#id4" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;visual</span><span class="w"> </span><span class="na">name=</span><span class="s">"link1_visual"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;pose&gt;</span>0.08<span class="w"> </span>-0.08<span class="w"> </span>-0.07<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="w">  </span><span class="nt">&lt;geometry&gt;</span>
+<span class="w">    </span><span class="nt">&lt;mesh&gt;</span>
+<span class="w">      </span><span class="nt">&lt;scale&gt;</span>1<span class="w"> </span>1<span class="w"> </span>1<span class="nt">&lt;/scale&gt;</span>
+<span class="w">      </span><span class="nt">&lt;uri&gt;</span>../meshes/link1.dae<span class="nt">&lt;/uri&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/mesh&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/geometry&gt;</span>
+<span class="nt">&lt;/visual&gt;</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="fixation-du-bati">
+<h4>Fixation du bâti<a class="headerlink" href="#fixation-du-bati" title="Lien vers cette rubrique"></a></h4>
+<p>Le bâti doit rester immobile pendant la simulation.</p>
+<p>Une liaison fixe est donc ajoutée entre le monde Gazebo et le corps
+<code class="docutils literal notranslate"><span class="pre">base</span></code> :</p>
+<div class="literal-block-wrapper docutils container" id="id5">
+<div class="code-block-caption"><span class="caption-text">pentographe.sdf</span><a class="headerlink" href="#id5" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"fixation_base"</span><span class="w"> </span><span class="na">type=</span><span class="s">"fixed"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;pose</span><span class="w"> </span><span class="na">relative_to=</span><span class="s">"__model__"</span><span class="nt">&gt;</span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="w">  </span><span class="nt">&lt;parent&gt;</span>world<span class="nt">&lt;/parent&gt;</span>
+<span class="w">  </span><span class="nt">&lt;child&gt;</span>base<span class="nt">&lt;/child&gt;</span>
+<span class="nt">&lt;/joint&gt;</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="repere-de-commande-du-crayon">
+<h4>Repère de commande du crayon<a class="headerlink" href="#repere-de-commande-du-crayon" title="Lien vers cette rubrique"></a></h4>
+<p>Le repère fixe de commande <code class="docutils literal notranslate"><span class="pre">repere_pen</span></code> conserve la convention
+présentée dans <a class="reference internal" href="p50s03_urdf.html#visualisation-rviz"><span class="std std-ref">Visualisation du pentographe dans RViz</span></a> (partie 4.2). Dans le SDF,
+il est défini à l’aide de balises <code class="docutils literal notranslate"><span class="pre">&lt;frame&gt;</span></code> :</p>
+<div class="literal-block-wrapper docutils container" id="id6">
+<div class="code-block-caption"><span class="caption-text">pentographe.sdf</span><a class="headerlink" href="#id6" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;frame</span><span class="w"> </span><span class="na">name=</span><span class="s">"fixation_repere_pen"</span><span class="w"> </span><span class="na">attached_to=</span><span class="s">"base"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;pose&gt;</span>-0.08<span class="w"> </span>0.08<span class="w"> </span>0.07<span class="w"> </span>-1.5708<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="nt">&lt;/frame&gt;</span>
+<span class="nt">&lt;frame</span><span class="w"> </span><span class="na">name=</span><span class="s">"repere_pen"</span><span class="w"> </span><span class="na">attached_to=</span><span class="s">"fixation_repere_pen"</span><span class="nt">/&gt;</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="fermeture-de-la-chaine-cinematique">
+<h4>Fermeture de la chaîne cinématique<a class="headerlink" href="#fermeture-de-la-chaine-cinematique" title="Lien vers cette rubrique"></a></h4>
+<p>Dans RViz, les deux avant-bras sont positionnés à partir des angles
+calculés par le modèle géométrique inverse. Leur fermeture est
+uniquement visuelle.</p>
+<p>Dans Gazebo, il est nécessaire de définir une liaison physique
+entre les deux avant-bras.</p>
+<p>Une cinquième liaison pivot, nommée <code class="docutils literal notranslate"><span class="pre">joint_fermeture</span></code>, est donc
+ajoutée entre <code class="docutils literal notranslate"><span class="pre">link2</span></code> et <code class="docutils literal notranslate"><span class="pre">link3</span></code>.</p>
+<figure class="align-center" id="id7">
+<a class="reference internal image-reference" href="../_images/schema_chaine_fermee.svg"><img alt="../_images/schema_chaine_fermee.svg" src="../_images/schema_chaine_fermee.svg" style="width: 50%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Fermeture de la chaîne cinématique du pentographe dans Gazebo.</span><a class="headerlink" href="#id7" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
+<section id="calcul-de-la-position-de-la-liaison">
+<h5>Calcul de la position de la liaison<a class="headerlink" href="#calcul-de-la-position-de-la-liaison" title="Lien vers cette rubrique"></a></h5>
+<p>La position de la liaison de fermeture est définie à partir
+des coordonnées relevées dans Creo.</p>
+<p>Dans le plan XZ du modèle, les coordonnées du coude droit CD
+et du point de fermeture P sont :</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Point</p></th>
+<th class="head"><p>X (mm)</p></th>
+<th class="head"><p>Z (mm)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CD</p></td>
+<td><p>90.2</p></td>
+<td><p>-2.1</p></td>
+</tr>
+<tr class="row-odd"><td><p>P</p></td>
+<td><p>19.834</p></td>
+<td><p>-131.7</p></td>
+</tr>
+</tbody>
+</table>
+<p>L’origine du repère de <code class="docutils literal notranslate"><span class="pre">link3</span></code> correspond au coude droit.</p>
+<p>La position relative du point P est donc obtenue par soustraction
+des coordonnées :</p>
+<div class="math notranslate nohighlight">
+\[X_{P/CD} = 19.834 - 90.2 = -70.366\ \text{mm}\]</div>
+<div class="math notranslate nohighlight">
+\[Z_{P/CD} = -131.7 - (-2.1) = -129.6\ \text{mm}\]</div>
+<p>Après conversion en mètres :</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\overrightarrow{CDP} =
+\begin{pmatrix}
+-0.070366 \\
+0 \\
+-0.129600
+\end{pmatrix}\end{split}\]</div>
+</section>
+<section id="definition-de-la-liaison-dans-le-sdf">
+<h5>Définition de la liaison dans le SDF<a class="headerlink" href="#definition-de-la-liaison-dans-le-sdf" title="Lien vers cette rubrique"></a></h5>
+<div class="literal-block-wrapper docutils container" id="id8">
+<div class="code-block-caption"><span class="caption-text">pentographe.sdf</span><a class="headerlink" href="#id8" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"joint_fermeture"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+
+<span class="w">  </span><span class="nt">&lt;pose</span><span class="w"> </span><span class="na">relative_to=</span><span class="s">"link3"</span><span class="nt">&gt;</span>
+<span class="w">    </span>-0.070366<span class="w"> </span>0<span class="w"> </span>-0.129600<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0
+<span class="w">  </span><span class="nt">&lt;/pose&gt;</span>
+
+<span class="w">  </span><span class="nt">&lt;parent&gt;</span>link2<span class="nt">&lt;/parent&gt;</span>
+<span class="w">  </span><span class="nt">&lt;child&gt;</span>link3<span class="nt">&lt;/child&gt;</span>
+
+<span class="w">  </span><span class="nt">&lt;axis&gt;</span>
+<span class="w">    </span><span class="nt">&lt;xyz&gt;</span>0<span class="w"> </span>1<span class="w"> </span>0<span class="nt">&lt;/xyz&gt;</span>
+
+<span class="w">    </span><span class="nt">&lt;limit&gt;</span>
+<span class="w">      </span><span class="nt">&lt;lower&gt;</span>-3.14159<span class="nt">&lt;/lower&gt;</span>
+<span class="w">      </span><span class="nt">&lt;upper&gt;</span>3.14159<span class="nt">&lt;/upper&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/limit&gt;</span>
+
+<span class="w">    </span><span class="nt">&lt;dynamics&gt;</span>
+<span class="w">      </span><span class="nt">&lt;damping&gt;</span>0.01<span class="nt">&lt;/damping&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/dynamics&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/axis&gt;</span>
+
+<span class="nt">&lt;/joint&gt;</span>
+</pre></div>
+</div>
+</div>
+<p>Cette liaison permet au moteur physique de maintenir la connexion
+entre les deux avant-bras pendant le mouvement.</p>
+<p>Un coefficient d’amortissement de 0.01 est également défini
+pour cette articulation.</p>
+</section>
+</section>
+<section id="definition-des-proprietes-physiques">
+<h4>Définition des propriétés physiques<a class="headerlink" href="#definition-des-proprietes-physiques" title="Lien vers cette rubrique"></a></h4>
+<p>Contrairement à la visualisation dans RViz, la simulation Gazebo
+nécessite de définir les propriétés inertielles des différents corps.</p>
+<p>Ces propriétés sont renseignées dans la balise <code class="docutils literal notranslate"><span class="pre">&lt;inertial&gt;</span></code>.</p>
+<section id="masses-des-corps">
+<h5>Masses des corps<a class="headerlink" href="#masses-des-corps" title="Lien vers cette rubrique"></a></h5>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Corps</p></th>
+<th class="head"><p>Masse utilisée (kg)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>base</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p>link1</p></td>
+<td><p>0.1</p></td>
+</tr>
+<tr class="row-even"><td><p>link2</p></td>
+<td><p>0.1</p></td>
+</tr>
+<tr class="row-odd"><td><p>link3</p></td>
+<td><p>0.1</p></td>
+</tr>
+<tr class="row-even"><td><p>link4</p></td>
+<td><p>0.1</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="moments-d-inertie">
+<h5>Moments d’inertie<a class="headerlink" href="#moments-d-inertie" title="Lien vers cette rubrique"></a></h5>
+<p>Les mêmes valeurs d’inertie sont actuellement utilisées pour
+les cinq corps.</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}I =
+\begin{pmatrix}
+0.001 &amp; 0 &amp; 0 \\
+0 &amp; 0.001 &amp; 0 \\
+0 &amp; 0 &amp; 0.001
+\end{pmatrix}
+\quad \text{kg}\cdot\text{m}^{2}\end{split}\]</div>
+<p>Par exemple, pour un bras :</p>
+<div class="literal-block-wrapper docutils container" id="id9">
+<div class="code-block-caption"><span class="caption-text">pentographe.sdf</span><a class="headerlink" href="#id9" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;inertial&gt;</span>
+<span class="w">  </span><span class="nt">&lt;pose&gt;</span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="w">  </span><span class="nt">&lt;mass&gt;</span>0.1<span class="nt">&lt;/mass&gt;</span>
+<span class="w">  </span><span class="nt">&lt;inertia&gt;</span>
+<span class="w">    </span><span class="nt">&lt;ixx&gt;</span>0.001<span class="nt">&lt;/ixx&gt;</span>
+<span class="w">    </span><span class="nt">&lt;ixy&gt;</span>0<span class="nt">&lt;/ixy&gt;</span>
+<span class="w">    </span><span class="nt">&lt;ixz&gt;</span>0<span class="nt">&lt;/ixz&gt;</span>
+<span class="w">    </span><span class="nt">&lt;iyy&gt;</span>0.001<span class="nt">&lt;/iyy&gt;</span>
+<span class="w">    </span><span class="nt">&lt;iyz&gt;</span>0<span class="nt">&lt;/iyz&gt;</span>
+<span class="w">    </span><span class="nt">&lt;izz&gt;</span>0.001<span class="nt">&lt;/izz&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/inertia&gt;</span>
+<span class="nt">&lt;/inertial&gt;</span>
+</pre></div>
+</div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Avertissement</p>
+<p>Les masses, les positions des centres de masse et les moments
+d’inertie utilisés sont des valeurs simplifiées.</p>
+<p>Ils ne correspondent pas à des propriétés physiques mesurées
+sur le système réel.</p>
+<p>Pour réaliser une étude dynamique représentative, ces valeurs
+devront être remplacées par celles obtenues à partir de la CAO
+ou de mesures expérimentales.</p>
+</div>
+</section>
+<section id="limites-articulaires">
+<h5>Limites articulaires<a class="headerlink" href="#limites-articulaires" title="Lien vers cette rubrique"></a></h5>
+<p>Les quatre articulations principales possèdent les limites suivantes :</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Paramètre</p></th>
+<th class="head"><p>Valeur</p></th>
+<th class="head"><p>Unité</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Position minimale</p></td>
+<td><p>-3.14159</p></td>
+<td><p>rad</p></td>
+</tr>
+<tr class="row-odd"><td><p>Position maximale</p></td>
+<td><p>3.14159</p></td>
+<td><p>rad</p></td>
+</tr>
+<tr class="row-even"><td><p>Effort maximal déclaré</p></td>
+<td><p>1</p></td>
+<td><p>N.m</p></td>
+</tr>
+<tr class="row-odd"><td><p>Vitesse maximale déclarée</p></td>
+<td><p>1</p></td>
+<td><p>rad/s</p></td>
+</tr>
+</tbody>
+</table>
+<p>Ces valeurs constituent les limites définies dans le modèle SDF.
+Elles ne représentent pas nécessairement les caractéristiques
+des moteurs Dynamixel du système réel.</p>
+<p>Le modèle actuel ne comporte pas de balises <code class="docutils literal notranslate"><span class="pre">&lt;collision&gt;</span></code>.
+Les interactions par contact entre les pièces ne sont donc pas
+modélisées.</p>
+</section>
+</section>
+<section id="commande-des-moteurs">
+<h4>Commande des moteurs<a class="headerlink" href="#commande-des-moteurs" title="Lien vers cette rubrique"></a></h4>
+<p>Dans le mécanisme réel, seules les deux articulations reliées
+aux moteurs sont commandées.</p>
+<p>Nous reproduisons ce principe dans Gazebo en associant un contrôleur
+de position à chacune des articulations motorisées.</p>
+<p>Le plugin utilisé est <code class="docutils literal notranslate"><span class="pre">JointPositionController</span></code>.</p>
+<p>Ce plugin reçoit une consigne angulaire et calcule une commande
+à partir de l’écart entre la position souhaitée et la position
+actuelle de l’articulation.</p>
+<section id="configuration-des-controleurs">
+<h5>Configuration des contrôleurs<a class="headerlink" href="#configuration-des-controleurs" title="Lien vers cette rubrique"></a></h5>
+<p>Les deux contrôleurs utilisent les mêmes paramètres :</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Paramètre</p></th>
+<th class="head"><p>Valeur</p></th>
+<th class="head"><p>Fonction</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p_gain</span></code></p></td>
+<td><p>2.0</p></td>
+<td><p>Gain proportionnel.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">i_gain</span></code></p></td>
+<td><p>0.0</p></td>
+<td><p>Gain intégral.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">d_gain</span></code></p></td>
+<td><p>0.1</p></td>
+<td><p>Gain dérivé.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cmd_max</span></code></p></td>
+<td><p>0.3</p></td>
+<td><p>Limite supérieure de la commande.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cmd_min</span></code></p></td>
+<td><p>-0.3</p></td>
+<td><p>Limite inférieure de la commande.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">initial_position</span></code></p></td>
+<td><p>0.0</p></td>
+<td><p>Consigne angulaire initiale en radians.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Le gain intégral étant nul, les contrôleurs fonctionnent ici
+comme des correcteurs PD.</p>
+<p>Les paramètres peuvent être ajustés afin de modifier la réponse
+du mécanisme, notamment sa rapidité et ses oscillations.</p>
+<p>Les valeurs <code class="docutils literal notranslate"><span class="pre">cmd_min</span></code> et <code class="docutils literal notranslate"><span class="pre">cmd_max</span></code> limitent la sortie du
+correcteur et non la position angulaire demandée.</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Configuration du contrôleur du moteur gauche</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="literal-block-wrapper docutils container" id="id10">
+<div class="code-block-caption"><span class="caption-text">pentographe.sdf</span><a class="headerlink" href="#id10" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;plugin</span>
+<span class="w">  </span><span class="na">filename=</span><span class="s">"ignition-gazebo-joint-position-controller-system"</span>
+<span class="w">  </span><span class="na">name=</span><span class="s">"ignition::gazebo::systems::JointPositionController"</span><span class="nt">&gt;</span>
+
+<span class="w">  </span><span class="nt">&lt;joint_name&gt;</span>joint_moteur_gauche<span class="nt">&lt;/joint_name&gt;</span>
+
+<span class="w">  </span><span class="nt">&lt;topic&gt;</span>/pentographe/moteur_gauche/cmd_pos<span class="nt">&lt;/topic&gt;</span>
+
+<span class="w">  </span><span class="nt">&lt;p_gain&gt;</span>2.0<span class="nt">&lt;/p_gain&gt;</span>
+<span class="w">  </span><span class="nt">&lt;i_gain&gt;</span>0.0<span class="nt">&lt;/i_gain&gt;</span>
+<span class="w">  </span><span class="nt">&lt;d_gain&gt;</span>0.1<span class="nt">&lt;/d_gain&gt;</span>
+
+<span class="w">  </span><span class="nt">&lt;cmd_max&gt;</span>0.3<span class="nt">&lt;/cmd_max&gt;</span>
+<span class="w">  </span><span class="nt">&lt;cmd_min&gt;</span>-0.3<span class="nt">&lt;/cmd_min&gt;</span>
+
+<span class="w">  </span><span class="nt">&lt;initial_position&gt;</span>0.0<span class="nt">&lt;/initial_position&gt;</span>
+
+<span class="nt">&lt;/plugin&gt;</span>
+</pre></div>
+</div>
+</div>
+</div>
+</details><p>Le contrôleur droit reprend les mêmes paramètres, avec
+<code class="docutils literal notranslate"><span class="pre">joint_moteur_droit</span></code> et le topic <code class="docutils literal notranslate"><span class="pre">/pentographe/moteur_droit/cmd_pos</span></code>.
+Les deux configurations figurent dans le fichier SDF complet ci-dessous.</p>
+<p>Les articulations passives ne possèdent pas de contrôleurs.
+Leur mouvement résulte des contraintes mécaniques du système.</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Code source complet du fichier pentographe.sdf</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="literal-block-wrapper docutils container" id="id11">
+<div class="code-block-caption"><span class="caption-text">pentographe.sdf</span><a class="headerlink" href="#id11" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="cp">&lt;?xml version="1.0"?&gt;</span>
+<span class="linenos">  2</span><span class="nt">&lt;sdf</span><span class="w"> </span><span class="na">version=</span><span class="s">"1.9"</span><span class="nt">&gt;</span>
+<span class="linenos">  3</span>
+<span class="linenos">  4</span><span class="w">  </span><span class="nt">&lt;model</span><span class="w"> </span><span class="na">name=</span><span class="s">"pentographe"</span><span class="nt">&gt;</span>
+<span class="linenos">  5</span>
+<span class="linenos">  6</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">  7</span><span class="w">    </span><span class="cm">&lt;!-- FIXATION DE LA BASE                       --&gt;</span>
+<span class="linenos">  8</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">  9</span>
+<span class="linenos"> 10</span><span class="w">    </span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"fixation_base"</span><span class="w"> </span><span class="na">type=</span><span class="s">"fixed"</span><span class="nt">&gt;</span>
+<span class="linenos"> 11</span><span class="w">      </span><span class="nt">&lt;pose</span><span class="w"> </span><span class="na">relative_to=</span><span class="s">"__model__"</span><span class="nt">&gt;</span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos"> 12</span><span class="w">      </span><span class="nt">&lt;parent&gt;</span>world<span class="nt">&lt;/parent&gt;</span>
+<span class="linenos"> 13</span><span class="w">      </span><span class="nt">&lt;child&gt;</span>base<span class="nt">&lt;/child&gt;</span>
+<span class="linenos"> 14</span><span class="w">    </span><span class="nt">&lt;/joint&gt;</span>
+<span class="linenos"> 15</span>
+<span class="linenos"> 16</span><span class="w">    </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"base"</span><span class="nt">&gt;</span>
+<span class="linenos"> 17</span>
+<span class="linenos"> 18</span><span class="w">      </span><span class="nt">&lt;pose</span><span class="w"> </span><span class="na">relative_to=</span><span class="s">"fixation_base"</span><span class="nt">&gt;</span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos"> 19</span>
+<span class="linenos"> 20</span><span class="w">      </span><span class="nt">&lt;inertial&gt;</span>
+<span class="linenos"> 21</span><span class="w">        </span><span class="nt">&lt;pose&gt;</span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos"> 22</span><span class="w">        </span><span class="nt">&lt;mass&gt;</span>2<span class="nt">&lt;/mass&gt;</span>
+<span class="linenos"> 23</span><span class="w">        </span><span class="nt">&lt;inertia&gt;</span>
+<span class="linenos"> 24</span><span class="w">          </span><span class="nt">&lt;ixx&gt;</span>0.001<span class="nt">&lt;/ixx&gt;</span>
+<span class="linenos"> 25</span><span class="w">          </span><span class="nt">&lt;ixy&gt;</span>0<span class="nt">&lt;/ixy&gt;</span>
+<span class="linenos"> 26</span><span class="w">          </span><span class="nt">&lt;ixz&gt;</span>0<span class="nt">&lt;/ixz&gt;</span>
+<span class="linenos"> 27</span><span class="w">          </span><span class="nt">&lt;iyy&gt;</span>0.001<span class="nt">&lt;/iyy&gt;</span>
+<span class="linenos"> 28</span><span class="w">          </span><span class="nt">&lt;iyz&gt;</span>0<span class="nt">&lt;/iyz&gt;</span>
+<span class="linenos"> 29</span><span class="w">          </span><span class="nt">&lt;izz&gt;</span>0.001<span class="nt">&lt;/izz&gt;</span>
+<span class="linenos"> 30</span><span class="w">        </span><span class="nt">&lt;/inertia&gt;</span>
+<span class="linenos"> 31</span><span class="w">      </span><span class="nt">&lt;/inertial&gt;</span>
+<span class="linenos"> 32</span>
+<span class="linenos"> 33</span><span class="w">      </span><span class="nt">&lt;visual</span><span class="w"> </span><span class="na">name=</span><span class="s">"base_visual"</span><span class="nt">&gt;</span>
+<span class="linenos"> 34</span><span class="w">        </span><span class="nt">&lt;pose&gt;</span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos"> 35</span><span class="w">        </span><span class="nt">&lt;geometry&gt;</span>
+<span class="linenos"> 36</span><span class="w">          </span><span class="nt">&lt;mesh&gt;</span>
+<span class="linenos"> 37</span><span class="w">            </span><span class="nt">&lt;scale&gt;</span>1<span class="w"> </span>1<span class="w"> </span>1<span class="nt">&lt;/scale&gt;</span>
+<span class="linenos"> 38</span><span class="w">            </span><span class="nt">&lt;uri&gt;</span>../meshes/base.dae<span class="nt">&lt;/uri&gt;</span>
+<span class="linenos"> 39</span><span class="w">          </span><span class="nt">&lt;/mesh&gt;</span>
+<span class="linenos"> 40</span><span class="w">        </span><span class="nt">&lt;/geometry&gt;</span>
+<span class="linenos"> 41</span><span class="w">      </span><span class="nt">&lt;/visual&gt;</span>
+<span class="linenos"> 42</span>
+<span class="linenos"> 43</span><span class="w">    </span><span class="nt">&lt;/link&gt;</span>
+<span class="linenos"> 44</span>
+<span class="linenos"> 45</span>
+<span class="linenos"> 46</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos"> 47</span><span class="w">    </span><span class="cm">&lt;!-- MOTEUR DROIT                              --&gt;</span>
+<span class="linenos"> 48</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos"> 49</span>
+<span class="linenos"> 50</span><span class="w">    </span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"joint_moteur_droit"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="linenos"> 51</span>
+<span class="linenos"> 52</span><span class="w">      </span><span class="nt">&lt;pose</span><span class="w"> </span><span class="na">relative_to=</span><span class="s">"base"</span><span class="nt">&gt;</span>0.058<span class="w"> </span>0.08<span class="w"> </span>0.07<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos"> 53</span>
+<span class="linenos"> 54</span><span class="w">      </span><span class="nt">&lt;parent&gt;</span>base<span class="nt">&lt;/parent&gt;</span>
+<span class="linenos"> 55</span><span class="w">      </span><span class="nt">&lt;child&gt;</span>link4<span class="nt">&lt;/child&gt;</span>
+<span class="linenos"> 56</span>
+<span class="linenos"> 57</span><span class="w">      </span><span class="nt">&lt;axis&gt;</span>
+<span class="linenos"> 58</span><span class="w">        </span><span class="nt">&lt;xyz&gt;</span>0<span class="w"> </span>1<span class="w"> </span>0<span class="nt">&lt;/xyz&gt;</span>
+<span class="linenos"> 59</span>
+<span class="linenos"> 60</span><span class="w">        </span><span class="nt">&lt;limit&gt;</span>
+<span class="linenos"> 61</span><span class="w">          </span><span class="nt">&lt;lower&gt;</span>-3.14159<span class="nt">&lt;/lower&gt;</span>
+<span class="linenos"> 62</span><span class="w">          </span><span class="nt">&lt;upper&gt;</span>3.14159<span class="nt">&lt;/upper&gt;</span>
+<span class="linenos"> 63</span><span class="w">          </span><span class="nt">&lt;effort&gt;</span>1<span class="nt">&lt;/effort&gt;</span>
+<span class="linenos"> 64</span><span class="w">          </span><span class="nt">&lt;velocity&gt;</span>1<span class="nt">&lt;/velocity&gt;</span>
+<span class="linenos"> 65</span><span class="w">        </span><span class="nt">&lt;/limit&gt;</span>
+<span class="linenos"> 66</span>
+<span class="linenos"> 67</span><span class="w">      </span><span class="nt">&lt;/axis&gt;</span>
+<span class="linenos"> 68</span>
+<span class="linenos"> 69</span><span class="w">    </span><span class="nt">&lt;/joint&gt;</span>
+<span class="linenos"> 70</span>
+<span class="linenos"> 71</span>
+<span class="linenos"> 72</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos"> 73</span><span class="w">    </span><span class="cm">&lt;!-- LINK 4 : BRAS DROIT                       --&gt;</span>
+<span class="linenos"> 74</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos"> 75</span>
+<span class="linenos"> 76</span><span class="w">    </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"link4"</span><span class="nt">&gt;</span>
+<span class="linenos"> 77</span>
+<span class="linenos"> 78</span><span class="w">      </span><span class="nt">&lt;pose</span><span class="w"> </span><span class="na">relative_to=</span><span class="s">"joint_moteur_droit"</span><span class="nt">&gt;</span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos"> 79</span>
+<span class="linenos"> 80</span><span class="w">      </span><span class="nt">&lt;inertial&gt;</span>
+<span class="linenos"> 81</span><span class="w">        </span><span class="nt">&lt;pose&gt;</span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos"> 82</span><span class="w">        </span><span class="nt">&lt;mass&gt;</span>0.1<span class="nt">&lt;/mass&gt;</span>
+<span class="linenos"> 83</span><span class="w">        </span><span class="nt">&lt;inertia&gt;</span>
+<span class="linenos"> 84</span><span class="w">          </span><span class="nt">&lt;ixx&gt;</span>0.001<span class="nt">&lt;/ixx&gt;</span>
+<span class="linenos"> 85</span><span class="w">          </span><span class="nt">&lt;ixy&gt;</span>0<span class="nt">&lt;/ixy&gt;</span>
+<span class="linenos"> 86</span><span class="w">          </span><span class="nt">&lt;ixz&gt;</span>0<span class="nt">&lt;/ixz&gt;</span>
+<span class="linenos"> 87</span><span class="w">          </span><span class="nt">&lt;iyy&gt;</span>0.001<span class="nt">&lt;/iyy&gt;</span>
+<span class="linenos"> 88</span><span class="w">          </span><span class="nt">&lt;iyz&gt;</span>0<span class="nt">&lt;/iyz&gt;</span>
+<span class="linenos"> 89</span><span class="w">          </span><span class="nt">&lt;izz&gt;</span>0.001<span class="nt">&lt;/izz&gt;</span>
+<span class="linenos"> 90</span><span class="w">        </span><span class="nt">&lt;/inertia&gt;</span>
+<span class="linenos"> 91</span><span class="w">      </span><span class="nt">&lt;/inertial&gt;</span>
+<span class="linenos"> 92</span>
+<span class="linenos"> 93</span><span class="w">      </span><span class="nt">&lt;visual</span><span class="w"> </span><span class="na">name=</span><span class="s">"link4_visual"</span><span class="nt">&gt;</span>
+<span class="linenos"> 94</span><span class="w">        </span><span class="nt">&lt;pose&gt;</span>-0.058<span class="w"> </span>-0.08<span class="w"> </span>-0.07<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos"> 95</span><span class="w">        </span><span class="nt">&lt;geometry&gt;</span>
+<span class="linenos"> 96</span><span class="w">          </span><span class="nt">&lt;mesh&gt;</span>
+<span class="linenos"> 97</span><span class="w">            </span><span class="nt">&lt;scale&gt;</span>1<span class="w"> </span>1<span class="w"> </span>1<span class="nt">&lt;/scale&gt;</span>
+<span class="linenos"> 98</span><span class="w">            </span><span class="nt">&lt;uri&gt;</span>../meshes/link4.dae<span class="nt">&lt;/uri&gt;</span>
+<span class="linenos"> 99</span><span class="w">          </span><span class="nt">&lt;/mesh&gt;</span>
+<span class="linenos">100</span><span class="w">        </span><span class="nt">&lt;/geometry&gt;</span>
+<span class="linenos">101</span><span class="w">      </span><span class="nt">&lt;/visual&gt;</span>
+<span class="linenos">102</span>
+<span class="linenos">103</span><span class="w">    </span><span class="nt">&lt;/link&gt;</span>
+<span class="linenos">104</span>
+<span class="linenos">105</span>
+<span class="linenos">106</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">107</span><span class="w">    </span><span class="cm">&lt;!-- COUDE DROIT                               --&gt;</span>
+<span class="linenos">108</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">109</span>
+<span class="linenos">110</span><span class="w">    </span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"joint_coude_droit"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="linenos">111</span>
+<span class="linenos">112</span><span class="w">      </span><span class="nt">&lt;pose</span><span class="w"> </span><span class="na">relative_to=</span><span class="s">"link4"</span><span class="nt">&gt;</span>0.0322<span class="w"> </span>0<span class="w"> </span>-0.0721<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">113</span>
+<span class="linenos">114</span><span class="w">      </span><span class="nt">&lt;parent&gt;</span>link4<span class="nt">&lt;/parent&gt;</span>
+<span class="linenos">115</span><span class="w">      </span><span class="nt">&lt;child&gt;</span>link3<span class="nt">&lt;/child&gt;</span>
+<span class="linenos">116</span>
+<span class="linenos">117</span><span class="w">      </span><span class="nt">&lt;axis&gt;</span>
+<span class="linenos">118</span><span class="w">        </span><span class="nt">&lt;xyz&gt;</span>0<span class="w"> </span>1<span class="w"> </span>0<span class="nt">&lt;/xyz&gt;</span>
+<span class="linenos">119</span>
+<span class="linenos">120</span><span class="w">        </span><span class="nt">&lt;limit&gt;</span>
+<span class="linenos">121</span><span class="w">          </span><span class="nt">&lt;lower&gt;</span>-3.14159<span class="nt">&lt;/lower&gt;</span>
+<span class="linenos">122</span><span class="w">          </span><span class="nt">&lt;upper&gt;</span>3.14159<span class="nt">&lt;/upper&gt;</span>
+<span class="linenos">123</span><span class="w">          </span><span class="nt">&lt;effort&gt;</span>1<span class="nt">&lt;/effort&gt;</span>
+<span class="linenos">124</span><span class="w">          </span><span class="nt">&lt;velocity&gt;</span>1<span class="nt">&lt;/velocity&gt;</span>
+<span class="linenos">125</span><span class="w">        </span><span class="nt">&lt;/limit&gt;</span>
+<span class="linenos">126</span>
+<span class="linenos">127</span><span class="w">      </span><span class="nt">&lt;/axis&gt;</span>
+<span class="linenos">128</span>
+<span class="linenos">129</span><span class="w">    </span><span class="nt">&lt;/joint&gt;</span>
+<span class="linenos">130</span>
+<span class="linenos">131</span>
+<span class="linenos">132</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">133</span><span class="w">    </span><span class="cm">&lt;!-- LINK 3 : AVANT-BRAS DROIT                 --&gt;</span>
+<span class="linenos">134</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">135</span>
+<span class="linenos">136</span><span class="w">    </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"link3"</span><span class="nt">&gt;</span>
+<span class="linenos">137</span>
+<span class="linenos">138</span><span class="w">      </span><span class="nt">&lt;pose</span><span class="w"> </span><span class="na">relative_to=</span><span class="s">"joint_coude_droit"</span><span class="nt">&gt;</span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">139</span>
+<span class="linenos">140</span><span class="w">      </span><span class="nt">&lt;inertial&gt;</span>
+<span class="linenos">141</span><span class="w">        </span><span class="nt">&lt;pose&gt;</span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">142</span><span class="w">        </span><span class="nt">&lt;mass&gt;</span>0.1<span class="nt">&lt;/mass&gt;</span>
+<span class="linenos">143</span><span class="w">        </span><span class="nt">&lt;inertia&gt;</span>
+<span class="linenos">144</span><span class="w">          </span><span class="nt">&lt;ixx&gt;</span>0.001<span class="nt">&lt;/ixx&gt;</span>
+<span class="linenos">145</span><span class="w">          </span><span class="nt">&lt;ixy&gt;</span>0<span class="nt">&lt;/ixy&gt;</span>
+<span class="linenos">146</span><span class="w">          </span><span class="nt">&lt;ixz&gt;</span>0<span class="nt">&lt;/ixz&gt;</span>
+<span class="linenos">147</span><span class="w">          </span><span class="nt">&lt;iyy&gt;</span>0.001<span class="nt">&lt;/iyy&gt;</span>
+<span class="linenos">148</span><span class="w">          </span><span class="nt">&lt;iyz&gt;</span>0<span class="nt">&lt;/iyz&gt;</span>
+<span class="linenos">149</span><span class="w">          </span><span class="nt">&lt;izz&gt;</span>0.001<span class="nt">&lt;/izz&gt;</span>
+<span class="linenos">150</span><span class="w">        </span><span class="nt">&lt;/inertia&gt;</span>
+<span class="linenos">151</span><span class="w">      </span><span class="nt">&lt;/inertial&gt;</span>
+<span class="linenos">152</span>
+<span class="linenos">153</span><span class="w">      </span><span class="nt">&lt;visual</span><span class="w"> </span><span class="na">name=</span><span class="s">"link3_visual"</span><span class="nt">&gt;</span>
+<span class="linenos">154</span><span class="w">        </span><span class="nt">&lt;pose&gt;</span>-0.0902<span class="w"> </span>-0.08<span class="w"> </span>0.0021<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">155</span><span class="w">        </span><span class="nt">&lt;geometry&gt;</span>
+<span class="linenos">156</span><span class="w">          </span><span class="nt">&lt;mesh&gt;</span>
+<span class="linenos">157</span><span class="w">            </span><span class="nt">&lt;scale&gt;</span>1<span class="w"> </span>1<span class="w"> </span>1<span class="nt">&lt;/scale&gt;</span>
+<span class="linenos">158</span><span class="w">            </span><span class="nt">&lt;uri&gt;</span>../meshes/link3.dae<span class="nt">&lt;/uri&gt;</span>
+<span class="linenos">159</span><span class="w">          </span><span class="nt">&lt;/mesh&gt;</span>
+<span class="linenos">160</span><span class="w">        </span><span class="nt">&lt;/geometry&gt;</span>
+<span class="linenos">161</span><span class="w">      </span><span class="nt">&lt;/visual&gt;</span>
+<span class="linenos">162</span>
+<span class="linenos">163</span><span class="w">    </span><span class="nt">&lt;/link&gt;</span>
+<span class="linenos">164</span>
+<span class="linenos">165</span>
+<span class="linenos">166</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">167</span><span class="w">    </span><span class="cm">&lt;!-- MOTEUR GAUCHE                             --&gt;</span>
+<span class="linenos">168</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">169</span>
+<span class="linenos">170</span><span class="w">    </span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"joint_moteur_gauche"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="linenos">171</span>
+<span class="linenos">172</span><span class="w">      </span><span class="nt">&lt;pose</span><span class="w"> </span><span class="na">relative_to=</span><span class="s">"base"</span><span class="nt">&gt;</span>-0.08<span class="w"> </span>0.08<span class="w"> </span>0.07<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">173</span>
+<span class="linenos">174</span><span class="w">      </span><span class="nt">&lt;parent&gt;</span>base<span class="nt">&lt;/parent&gt;</span>
+<span class="linenos">175</span><span class="w">      </span><span class="nt">&lt;child&gt;</span>link1<span class="nt">&lt;/child&gt;</span>
+<span class="linenos">176</span>
+<span class="linenos">177</span><span class="w">      </span><span class="nt">&lt;axis&gt;</span>
+<span class="linenos">178</span><span class="w">        </span><span class="nt">&lt;xyz&gt;</span>0<span class="w"> </span>1<span class="w"> </span>0<span class="nt">&lt;/xyz&gt;</span>
+<span class="linenos">179</span>
+<span class="linenos">180</span><span class="w">        </span><span class="nt">&lt;limit&gt;</span>
+<span class="linenos">181</span><span class="w">          </span><span class="nt">&lt;lower&gt;</span>-3.14159<span class="nt">&lt;/lower&gt;</span>
+<span class="linenos">182</span><span class="w">          </span><span class="nt">&lt;upper&gt;</span>3.14159<span class="nt">&lt;/upper&gt;</span>
+<span class="linenos">183</span><span class="w">          </span><span class="nt">&lt;effort&gt;</span>1<span class="nt">&lt;/effort&gt;</span>
+<span class="linenos">184</span><span class="w">          </span><span class="nt">&lt;velocity&gt;</span>1<span class="nt">&lt;/velocity&gt;</span>
+<span class="linenos">185</span><span class="w">        </span><span class="nt">&lt;/limit&gt;</span>
+<span class="linenos">186</span>
+<span class="linenos">187</span><span class="w">      </span><span class="nt">&lt;/axis&gt;</span>
+<span class="linenos">188</span>
+<span class="linenos">189</span><span class="w">    </span><span class="nt">&lt;/joint&gt;</span>
+<span class="linenos">190</span>
+<span class="linenos">191</span>
+<span class="linenos">192</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">193</span><span class="w">    </span><span class="cm">&lt;!-- LINK 1 : BRAS GAUCHE                      --&gt;</span>
+<span class="linenos">194</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">195</span>
+<span class="linenos">196</span><span class="w">    </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"link1"</span><span class="nt">&gt;</span>
+<span class="linenos">197</span>
+<span class="linenos">198</span><span class="w">      </span><span class="nt">&lt;pose</span><span class="w"> </span><span class="na">relative_to=</span><span class="s">"joint_moteur_gauche"</span><span class="nt">&gt;</span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">199</span>
+<span class="linenos">200</span><span class="w">      </span><span class="nt">&lt;inertial&gt;</span>
+<span class="linenos">201</span><span class="w">        </span><span class="nt">&lt;pose&gt;</span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">202</span><span class="w">        </span><span class="nt">&lt;mass&gt;</span>0.1<span class="nt">&lt;/mass&gt;</span>
+<span class="linenos">203</span><span class="w">        </span><span class="nt">&lt;inertia&gt;</span>
+<span class="linenos">204</span><span class="w">          </span><span class="nt">&lt;ixx&gt;</span>0.001<span class="nt">&lt;/ixx&gt;</span>
+<span class="linenos">205</span><span class="w">          </span><span class="nt">&lt;ixy&gt;</span>0<span class="nt">&lt;/ixy&gt;</span>
+<span class="linenos">206</span><span class="w">          </span><span class="nt">&lt;ixz&gt;</span>0<span class="nt">&lt;/ixz&gt;</span>
+<span class="linenos">207</span><span class="w">          </span><span class="nt">&lt;iyy&gt;</span>0.001<span class="nt">&lt;/iyy&gt;</span>
+<span class="linenos">208</span><span class="w">          </span><span class="nt">&lt;iyz&gt;</span>0<span class="nt">&lt;/iyz&gt;</span>
+<span class="linenos">209</span><span class="w">          </span><span class="nt">&lt;izz&gt;</span>0.001<span class="nt">&lt;/izz&gt;</span>
+<span class="linenos">210</span><span class="w">        </span><span class="nt">&lt;/inertia&gt;</span>
+<span class="linenos">211</span><span class="w">      </span><span class="nt">&lt;/inertial&gt;</span>
+<span class="linenos">212</span>
+<span class="linenos">213</span><span class="w">      </span><span class="nt">&lt;visual</span><span class="w"> </span><span class="na">name=</span><span class="s">"link1_visual"</span><span class="nt">&gt;</span>
+<span class="linenos">214</span><span class="w">        </span><span class="nt">&lt;pose&gt;</span>0.08<span class="w"> </span>-0.08<span class="w"> </span>-0.07<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">215</span><span class="w">        </span><span class="nt">&lt;geometry&gt;</span>
+<span class="linenos">216</span><span class="w">          </span><span class="nt">&lt;mesh&gt;</span>
+<span class="linenos">217</span><span class="w">            </span><span class="nt">&lt;scale&gt;</span>1<span class="w"> </span>1<span class="w"> </span>1<span class="nt">&lt;/scale&gt;</span>
+<span class="linenos">218</span><span class="w">            </span><span class="nt">&lt;uri&gt;</span>../meshes/link1.dae<span class="nt">&lt;/uri&gt;</span>
+<span class="linenos">219</span><span class="w">          </span><span class="nt">&lt;/mesh&gt;</span>
+<span class="linenos">220</span><span class="w">        </span><span class="nt">&lt;/geometry&gt;</span>
+<span class="linenos">221</span><span class="w">      </span><span class="nt">&lt;/visual&gt;</span>
+<span class="linenos">222</span>
+<span class="linenos">223</span><span class="w">    </span><span class="nt">&lt;/link&gt;</span>
+<span class="linenos">224</span>
+<span class="linenos">225</span>
+<span class="linenos">226</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">227</span><span class="w">    </span><span class="cm">&lt;!-- COUDE GAUCHE                              --&gt;</span>
+<span class="linenos">228</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">229</span>
+<span class="linenos">230</span><span class="w">    </span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"joint_coude_gauche"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="linenos">231</span>
+<span class="linenos">232</span><span class="w">      </span><span class="nt">&lt;pose</span><span class="w"> </span><span class="na">relative_to=</span><span class="s">"link1"</span><span class="nt">&gt;</span>0<span class="w"> </span>0<span class="w"> </span>-0.08<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">233</span>
+<span class="linenos">234</span><span class="w">      </span><span class="nt">&lt;parent&gt;</span>link1<span class="nt">&lt;/parent&gt;</span>
+<span class="linenos">235</span><span class="w">      </span><span class="nt">&lt;child&gt;</span>link2<span class="nt">&lt;/child&gt;</span>
+<span class="linenos">236</span>
+<span class="linenos">237</span><span class="w">      </span><span class="nt">&lt;axis&gt;</span>
+<span class="linenos">238</span><span class="w">        </span><span class="nt">&lt;xyz&gt;</span>0<span class="w"> </span>1<span class="w"> </span>0<span class="nt">&lt;/xyz&gt;</span>
+<span class="linenos">239</span>
+<span class="linenos">240</span><span class="w">        </span><span class="nt">&lt;limit&gt;</span>
+<span class="linenos">241</span><span class="w">          </span><span class="nt">&lt;lower&gt;</span>-3.14159<span class="nt">&lt;/lower&gt;</span>
+<span class="linenos">242</span><span class="w">          </span><span class="nt">&lt;upper&gt;</span>3.14159<span class="nt">&lt;/upper&gt;</span>
+<span class="linenos">243</span><span class="w">          </span><span class="nt">&lt;effort&gt;</span>1<span class="nt">&lt;/effort&gt;</span>
+<span class="linenos">244</span><span class="w">          </span><span class="nt">&lt;velocity&gt;</span>1<span class="nt">&lt;/velocity&gt;</span>
+<span class="linenos">245</span><span class="w">        </span><span class="nt">&lt;/limit&gt;</span>
+<span class="linenos">246</span>
+<span class="linenos">247</span><span class="w">      </span><span class="nt">&lt;/axis&gt;</span>
+<span class="linenos">248</span>
+<span class="linenos">249</span><span class="w">    </span><span class="nt">&lt;/joint&gt;</span>
+<span class="linenos">250</span>
+<span class="linenos">251</span>
+<span class="linenos">252</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">253</span><span class="w">    </span><span class="cm">&lt;!-- LINK 2 : AVANT-BRAS GAUCHE                --&gt;</span>
+<span class="linenos">254</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">255</span>
+<span class="linenos">256</span><span class="w">    </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"link2"</span><span class="nt">&gt;</span>
+<span class="linenos">257</span>
+<span class="linenos">258</span><span class="w">      </span><span class="nt">&lt;pose</span><span class="w"> </span><span class="na">relative_to=</span><span class="s">"joint_coude_gauche"</span><span class="nt">&gt;</span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">259</span>
+<span class="linenos">260</span><span class="w">      </span><span class="nt">&lt;inertial&gt;</span>
+<span class="linenos">261</span><span class="w">        </span><span class="nt">&lt;pose&gt;</span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">262</span><span class="w">        </span><span class="nt">&lt;mass&gt;</span>0.1<span class="nt">&lt;/mass&gt;</span>
+<span class="linenos">263</span><span class="w">        </span><span class="nt">&lt;inertia&gt;</span>
+<span class="linenos">264</span><span class="w">          </span><span class="nt">&lt;ixx&gt;</span>0.001<span class="nt">&lt;/ixx&gt;</span>
+<span class="linenos">265</span><span class="w">          </span><span class="nt">&lt;ixy&gt;</span>0<span class="nt">&lt;/ixy&gt;</span>
+<span class="linenos">266</span><span class="w">          </span><span class="nt">&lt;ixz&gt;</span>0<span class="nt">&lt;/ixz&gt;</span>
+<span class="linenos">267</span><span class="w">          </span><span class="nt">&lt;iyy&gt;</span>0.001<span class="nt">&lt;/iyy&gt;</span>
+<span class="linenos">268</span><span class="w">          </span><span class="nt">&lt;iyz&gt;</span>0<span class="nt">&lt;/iyz&gt;</span>
+<span class="linenos">269</span><span class="w">          </span><span class="nt">&lt;izz&gt;</span>0.001<span class="nt">&lt;/izz&gt;</span>
+<span class="linenos">270</span><span class="w">        </span><span class="nt">&lt;/inertia&gt;</span>
+<span class="linenos">271</span><span class="w">      </span><span class="nt">&lt;/inertial&gt;</span>
+<span class="linenos">272</span>
+<span class="linenos">273</span><span class="w">      </span><span class="nt">&lt;visual</span><span class="w"> </span><span class="na">name=</span><span class="s">"link2_visual"</span><span class="nt">&gt;</span>
+<span class="linenos">274</span><span class="w">        </span><span class="nt">&lt;pose&gt;</span>0.08<span class="w"> </span>-0.08<span class="w"> </span>0.01<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">275</span><span class="w">        </span><span class="nt">&lt;geometry&gt;</span>
+<span class="linenos">276</span><span class="w">          </span><span class="nt">&lt;mesh&gt;</span>
+<span class="linenos">277</span><span class="w">            </span><span class="nt">&lt;scale&gt;</span>1<span class="w"> </span>1<span class="w"> </span>1<span class="nt">&lt;/scale&gt;</span>
+<span class="linenos">278</span><span class="w">            </span><span class="nt">&lt;uri&gt;</span>../meshes/link2.dae<span class="nt">&lt;/uri&gt;</span>
+<span class="linenos">279</span><span class="w">          </span><span class="nt">&lt;/mesh&gt;</span>
+<span class="linenos">280</span><span class="w">        </span><span class="nt">&lt;/geometry&gt;</span>
+<span class="linenos">281</span><span class="w">      </span><span class="nt">&lt;/visual&gt;</span>
+<span class="linenos">282</span>
+<span class="linenos">283</span><span class="w">    </span><span class="nt">&lt;/link&gt;</span>
+<span class="linenos">284</span>
+<span class="linenos">285</span>
+<span class="linenos">286</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">287</span><span class="w">    </span><span class="cm">&lt;!-- REPERE PEN                                --&gt;</span>
+<span class="linenos">288</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">289</span>
+<span class="linenos">290</span><span class="w">    </span><span class="nt">&lt;frame</span><span class="w"> </span><span class="na">name=</span><span class="s">"fixation_repere_pen"</span><span class="w"> </span><span class="na">attached_to=</span><span class="s">"base"</span><span class="nt">&gt;</span>
+<span class="linenos">291</span><span class="w">      </span><span class="nt">&lt;pose&gt;</span>-0.08<span class="w"> </span>0.08<span class="w"> </span>0.07<span class="w"> </span>-1.5708<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">292</span><span class="w">    </span><span class="nt">&lt;/frame&gt;</span>
+<span class="linenos">293</span>
+<span class="linenos">294</span><span class="w">    </span><span class="nt">&lt;frame</span><span class="w"> </span><span class="na">name=</span><span class="s">"repere_pen"</span><span class="w"> </span><span class="na">attached_to=</span><span class="s">"fixation_repere_pen"</span><span class="nt">/&gt;</span>
+<span class="linenos">295</span>
+<span class="linenos">296</span>
+<span class="linenos">297</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">298</span><span class="w">    </span><span class="cm">&lt;!-- FERMETURE DE LA CHAINE CINEMATIQUE        --&gt;</span>
+<span class="linenos">299</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">300</span>
+<span class="linenos">301</span><span class="w">    </span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"joint_fermeture"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="linenos">302</span>
+<span class="linenos">303</span><span class="w">      </span><span class="nt">&lt;pose</span><span class="w"> </span><span class="na">relative_to=</span><span class="s">"link3"</span><span class="nt">&gt;</span>
+<span class="linenos">304</span><span class="w">        </span>-0.070366<span class="w"> </span>0<span class="w"> </span>-0.129600<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0
+<span class="linenos">305</span><span class="w">      </span><span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">306</span>
+<span class="linenos">307</span><span class="w">      </span><span class="nt">&lt;parent&gt;</span>link2<span class="nt">&lt;/parent&gt;</span>
+<span class="linenos">308</span><span class="w">      </span><span class="nt">&lt;child&gt;</span>link3<span class="nt">&lt;/child&gt;</span>
+<span class="linenos">309</span>
+<span class="linenos">310</span><span class="w">      </span><span class="nt">&lt;axis&gt;</span>
+<span class="linenos">311</span><span class="w">        </span><span class="nt">&lt;xyz&gt;</span>0<span class="w"> </span>1<span class="w"> </span>0<span class="nt">&lt;/xyz&gt;</span>
+<span class="linenos">312</span>
+<span class="linenos">313</span><span class="w">        </span><span class="nt">&lt;limit&gt;</span>
+<span class="linenos">314</span><span class="w">          </span><span class="nt">&lt;lower&gt;</span>-3.14159<span class="nt">&lt;/lower&gt;</span>
+<span class="linenos">315</span><span class="w">          </span><span class="nt">&lt;upper&gt;</span>3.14159<span class="nt">&lt;/upper&gt;</span>
+<span class="linenos">316</span><span class="w">        </span><span class="nt">&lt;/limit&gt;</span>
+<span class="linenos">317</span>
+<span class="linenos">318</span><span class="w">        </span><span class="nt">&lt;dynamics&gt;</span>
+<span class="linenos">319</span><span class="w">          </span><span class="nt">&lt;damping&gt;</span>0.01<span class="nt">&lt;/damping&gt;</span>
+<span class="linenos">320</span><span class="w">        </span><span class="nt">&lt;/dynamics&gt;</span>
+<span class="linenos">321</span><span class="w">      </span><span class="nt">&lt;/axis&gt;</span>
+<span class="linenos">322</span>
+<span class="linenos">323</span><span class="w">    </span><span class="nt">&lt;/joint&gt;</span>
+<span class="linenos">324</span>
+<span class="linenos">325</span>
+<span class="linenos">326</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">327</span><span class="w">    </span><span class="cm">&lt;!-- CONTROLEUR DE POSITION MOTEUR GAUCHE     --&gt;</span>
+<span class="linenos">328</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">329</span>
+<span class="linenos">330</span><span class="w">    </span><span class="nt">&lt;plugin</span>
+<span class="linenos">331</span><span class="w">      </span><span class="na">filename=</span><span class="s">"ignition-gazebo-joint-position-controller-system"</span>
+<span class="linenos">332</span><span class="w">      </span><span class="na">name=</span><span class="s">"ignition::gazebo::systems::JointPositionController"</span><span class="nt">&gt;</span>
+<span class="linenos">333</span>
+<span class="linenos">334</span><span class="w">      </span><span class="nt">&lt;joint_name&gt;</span>joint_moteur_gauche<span class="nt">&lt;/joint_name&gt;</span>
+<span class="linenos">335</span>
+<span class="linenos">336</span><span class="w">      </span><span class="nt">&lt;topic&gt;</span>/pentographe/moteur_gauche/cmd_pos<span class="nt">&lt;/topic&gt;</span>
+<span class="linenos">337</span>
+<span class="linenos">338</span><span class="w">      </span><span class="nt">&lt;p_gain&gt;</span>2.0<span class="nt">&lt;/p_gain&gt;</span>
+<span class="linenos">339</span><span class="w">      </span><span class="nt">&lt;i_gain&gt;</span>0.0<span class="nt">&lt;/i_gain&gt;</span>
+<span class="linenos">340</span><span class="w">      </span><span class="nt">&lt;d_gain&gt;</span>0.1<span class="nt">&lt;/d_gain&gt;</span>
+<span class="linenos">341</span>
+<span class="linenos">342</span><span class="w">      </span><span class="nt">&lt;cmd_max&gt;</span>0.3<span class="nt">&lt;/cmd_max&gt;</span>
+<span class="linenos">343</span><span class="w">      </span><span class="nt">&lt;cmd_min&gt;</span>-0.3<span class="nt">&lt;/cmd_min&gt;</span>
+<span class="linenos">344</span>
+<span class="linenos">345</span><span class="w">      </span><span class="nt">&lt;initial_position&gt;</span>0.0<span class="nt">&lt;/initial_position&gt;</span>
+<span class="linenos">346</span>
+<span class="linenos">347</span><span class="w">    </span><span class="nt">&lt;/plugin&gt;</span>
+<span class="linenos">348</span>
+<span class="linenos">349</span>
+<span class="linenos">350</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">351</span><span class="w">    </span><span class="cm">&lt;!-- CONTROLEUR DE POSITION MOTEUR DROIT      --&gt;</span>
+<span class="linenos">352</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">353</span>
+<span class="linenos">354</span><span class="w">    </span><span class="nt">&lt;plugin</span>
+<span class="linenos">355</span><span class="w">      </span><span class="na">filename=</span><span class="s">"ignition-gazebo-joint-position-controller-system"</span>
+<span class="linenos">356</span><span class="w">      </span><span class="na">name=</span><span class="s">"ignition::gazebo::systems::JointPositionController"</span><span class="nt">&gt;</span>
+<span class="linenos">357</span>
+<span class="linenos">358</span><span class="w">      </span><span class="nt">&lt;joint_name&gt;</span>joint_moteur_droit<span class="nt">&lt;/joint_name&gt;</span>
+<span class="linenos">359</span>
+<span class="linenos">360</span><span class="w">      </span><span class="nt">&lt;topic&gt;</span>/pentographe/moteur_droit/cmd_pos<span class="nt">&lt;/topic&gt;</span>
+<span class="linenos">361</span>
+<span class="linenos">362</span><span class="w">      </span><span class="nt">&lt;p_gain&gt;</span>2.0<span class="nt">&lt;/p_gain&gt;</span>
+<span class="linenos">363</span><span class="w">      </span><span class="nt">&lt;i_gain&gt;</span>0.0<span class="nt">&lt;/i_gain&gt;</span>
+<span class="linenos">364</span><span class="w">      </span><span class="nt">&lt;d_gain&gt;</span>0.1<span class="nt">&lt;/d_gain&gt;</span>
+<span class="linenos">365</span>
+<span class="linenos">366</span><span class="w">      </span><span class="nt">&lt;cmd_max&gt;</span>0.3<span class="nt">&lt;/cmd_max&gt;</span>
+<span class="linenos">367</span><span class="w">      </span><span class="nt">&lt;cmd_min&gt;</span>-0.3<span class="nt">&lt;/cmd_min&gt;</span>
+<span class="linenos">368</span>
+<span class="linenos">369</span><span class="w">      </span><span class="nt">&lt;initial_position&gt;</span>0.0<span class="nt">&lt;/initial_position&gt;</span>
+<span class="linenos">370</span>
+<span class="linenos">371</span><span class="w">    </span><span class="nt">&lt;/plugin&gt;</span>
+<span class="linenos">372</span>
+<span class="linenos">373</span>
+<span class="linenos">374</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">375</span><span class="w">    </span><span class="cm">&lt;!-- PUBLICATION DES ETATS DES ARTICULATIONS   --&gt;</span>
+<span class="linenos">376</span><span class="w">    </span><span class="cm">&lt;!-- ========================================= --&gt;</span>
+<span class="linenos">377</span>
+<span class="linenos">378</span>
+<span class="linenos">379</span><span class="w">  </span><span class="nt">&lt;/model&gt;</span>
+<span class="linenos">380</span>
+<span class="linenos">381</span><span class="nt">&lt;/sdf&gt;</span>
+</pre></div>
+</div>
+</div>
+</div>
+</details></section>
+</section>
+</section>
+<section id="creation-de-l-environnement-gazebo">
+<h3>4.3. Création de l’environnement Gazebo<a class="headerlink" href="#creation-de-l-environnement-gazebo" title="Lien vers cette rubrique"></a></h3>
+<section id="choix-du-moteur-physique">
+<h4>Choix du moteur physique<a class="headerlink" href="#choix-du-moteur-physique" title="Lien vers cette rubrique"></a></h4>
+<p>Gazebo permet d’utiliser différents moteurs physiques pour calculer
+le mouvement des corps et résoudre les contraintes mécaniques.</p>
+<p>Lors des premiers essais avec DART, l’ajout de la liaison de fermeture
+a provoqué une erreur liée à la présence de plusieurs liaisons parentes
+pour un même corps.</p>
+<p>Dans notre configuration, DART ne permettait donc pas de construire
+correctement la chaîne cinématique fermée.</p>
+<p>Nous avons choisi d’utiliser Bullet, avec lequel la fermeture du
+mécanisme a pu être simulée.</p>
+<section id="selection-de-bullet">
+<h5>Sélection de Bullet<a class="headerlink" href="#selection-de-bullet" title="Lien vers cette rubrique"></a></h5>
+<p>L’installation de Bullet est décrite dans la partie 3.1.</p>
+<p>Le moteur physique est sélectionné au lancement de Gazebo avec
+l’argument suivant :</p>
+<div class="literal-block-wrapper docutils container" id="id12">
+<div class="code-block-caption"><span class="caption-text">simulation_gazebo.launch.py — argument de lancement</span><a class="headerlink" href="#id12" title="Lien vers ce code"></a></div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>--physics-engine<span class="w"> </span>ignition-physics-bullet-plugin
+</pre></div>
+</div>
+</div>
+<p>Cet argument est directement intégré dans le fichier
+<code class="docutils literal notranslate"><span class="pre">simulation_gazebo.launch.py</span></code>.</p>
+<p>Il n’est donc pas nécessaire de sélectionner manuellement le moteur
+physique à chaque lancement.</p>
+<p>Le fichier <code class="docutils literal notranslate"><span class="pre">pentographe_world.sdf</span></code> définit l’environnement
+dans lequel le mécanisme est simulé.</p>
+<p>Depuis le package <code class="docutils literal notranslate"><span class="pre">pentographe_description</span></code>, créer le dossier
+destiné aux environnements Gazebo :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/info_indus/info_indus_tutorial/ros2_ws/src/pentographe_description
+
+mkdir<span class="w"> </span>-p<span class="w"> </span>worlds
+</pre></div>
+</div>
+<p>Le fichier est enregistré dans :</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>worlds/pentographe_world.sdf
+</pre></div>
+</div>
+</section>
+</section>
+<section id="configuration-physique">
+<h4>Configuration physique<a class="headerlink" href="#configuration-physique" title="Lien vers cette rubrique"></a></h4>
+<p>La gravité est définie suivant l’axe vertical Z du monde Gazebo :</p>
+<div class="literal-block-wrapper docutils container" id="id13">
+<div class="code-block-caption"><span class="caption-text">pentographe_world.sdf</span><a class="headerlink" href="#id13" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;gravity&gt;</span>0<span class="w"> </span>0<span class="w"> </span>-9.81<span class="nt">&lt;/gravity&gt;</span>
+</pre></div>
+</div>
+</div>
+<p>La configuration physique est définie par :</p>
+<div class="literal-block-wrapper docutils container" id="id14">
+<div class="code-block-caption"><span class="caption-text">pentographe_world.sdf</span><a class="headerlink" href="#id14" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;physics</span><span class="w"> </span><span class="na">name=</span><span class="s">"physics"</span><span class="w"> </span><span class="na">type=</span><span class="s">"ignored"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;max_step_size&gt;</span>0.001<span class="nt">&lt;/max_step_size&gt;</span>
+<span class="w">  </span><span class="nt">&lt;real_time_factor&gt;</span>1.0<span class="nt">&lt;/real_time_factor&gt;</span>
+<span class="nt">&lt;/physics&gt;</span>
+</pre></div>
+</div>
+</div>
+<p>Le pas de simulation maximal est fixé à 1 ms.</p>
+<p>Le facteur de temps réel souhaité est fixé à 1, ce qui correspond
+à une simulation évoluant à la même vitesse que le temps réel,
+si les ressources de calcul le permettent.</p>
+</section>
+<section id="plugins-de-l-environnement">
+<h4>Plugins de l’environnement<a class="headerlink" href="#plugins-de-l-environnement" title="Lien vers cette rubrique"></a></h4>
+<p>Un plugin est un module qui ajoute une fonctionnalité à Gazebo.
+Les trois principaux plugins définis dans <code class="docutils literal notranslate"><span class="pre">pentographe_world.sdf</span></code> sont :</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Physics</span></code> : calcule les mouvements et les contraintes mécaniques.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">UserCommands</span></code> : permet notamment d’importer le pentographe dans la scène.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SceneBroadcaster</span></code> : transmet les informations de la scène à l’interface graphique.</p></li>
+</ul>
+<p>Les autres plugins configurent l’interface graphique : affichage 3D,
+commandes de simulation, inspection des objets et déplacement de la caméra.</p>
+</section>
+<section id="configuration-de-la-camera">
+<h4>Configuration de la caméra<a class="headerlink" href="#configuration-de-la-camera" title="Lien vers cette rubrique"></a></h4>
+<p>La position initiale de la caméra est définie afin d’observer
+le pentographe dès son importation.</p>
+<div class="literal-block-wrapper docutils container" id="id15">
+<div class="code-block-caption"><span class="caption-text">pentographe_world.sdf</span><a class="headerlink" href="#id15" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;camera_pose&gt;</span>
+<span class="w">  </span>0<span class="w"> </span>-0.55<span class="w"> </span>0.65<span class="w"> </span>0<span class="w"> </span>0.85<span class="w"> </span>1.5708
+<span class="nt">&lt;/camera_pose&gt;</span>
+</pre></div>
+</div>
+</div>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Code source complet de l’environnement Gazebo</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="literal-block-wrapper docutils container" id="id16">
+<div class="code-block-caption"><span class="caption-text">pentographe_world.sdf</span><a class="headerlink" href="#id16" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="cp">&lt;?xml version="1.0"?&gt;</span>
+<span class="linenos"> 2</span><span class="nt">&lt;sdf</span><span class="w"> </span><span class="na">version=</span><span class="s">"1.9"</span><span class="nt">&gt;</span>
+<span class="linenos"> 3</span>
+<span class="linenos"> 4</span><span class="w">  </span><span class="nt">&lt;world</span><span class="w"> </span><span class="na">name=</span><span class="s">"pentographe_world"</span><span class="nt">&gt;</span>
+<span class="linenos"> 5</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="cm">&lt;!-- Gravite verticale suivant -Z --&gt;</span>
+<span class="linenos"> 7</span><span class="w">    </span><span class="nt">&lt;gravity&gt;</span>0<span class="w"> </span>0<span class="w"> </span>-9.81<span class="nt">&lt;/gravity&gt;</span>
+<span class="linenos"> 8</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="cm">&lt;!-- Configuration physique --&gt;</span>
+<span class="linenos">10</span><span class="w">    </span><span class="nt">&lt;physics</span><span class="w"> </span><span class="na">name=</span><span class="s">"physics"</span><span class="w"> </span><span class="na">type=</span><span class="s">"ignored"</span><span class="nt">&gt;</span>
+<span class="linenos">11</span><span class="w">      </span><span class="nt">&lt;max_step_size&gt;</span>0.001<span class="nt">&lt;/max_step_size&gt;</span>
+<span class="linenos">12</span><span class="w">      </span><span class="nt">&lt;real_time_factor&gt;</span>1.0<span class="nt">&lt;/real_time_factor&gt;</span>
+<span class="linenos">13</span><span class="w">    </span><span class="nt">&lt;/physics&gt;</span>
+<span class="linenos">14</span>
+<span class="linenos">15</span><span class="w">    </span><span class="cm">&lt;!-- Moteur physique --&gt;</span>
+<span class="linenos">16</span><span class="w">    </span><span class="nt">&lt;plugin</span>
+<span class="linenos">17</span><span class="w">      </span><span class="na">filename=</span><span class="s">"ignition-gazebo-physics-system"</span>
+<span class="linenos">18</span><span class="w">      </span><span class="na">name=</span><span class="s">"ignition::gazebo::systems::Physics"</span><span class="nt">/&gt;</span>
+<span class="linenos">19</span>
+<span class="linenos">20</span><span class="w">    </span><span class="cm">&lt;!-- Importation des modeles --&gt;</span>
+<span class="linenos">21</span><span class="w">    </span><span class="nt">&lt;plugin</span>
+<span class="linenos">22</span><span class="w">      </span><span class="na">filename=</span><span class="s">"ignition-gazebo-user-commands-system"</span>
+<span class="linenos">23</span><span class="w">      </span><span class="na">name=</span><span class="s">"ignition::gazebo::systems::UserCommands"</span><span class="nt">/&gt;</span>
+<span class="linenos">24</span>
+<span class="linenos">25</span><span class="w">    </span><span class="cm">&lt;!-- Visualisation de la scene --&gt;</span>
+<span class="linenos">26</span><span class="w">    </span><span class="nt">&lt;plugin</span>
+<span class="linenos">27</span><span class="w">      </span><span class="na">filename=</span><span class="s">"ignition-gazebo-scene-broadcaster-system"</span>
+<span class="linenos">28</span><span class="w">      </span><span class="na">name=</span><span class="s">"ignition::gazebo::systems::SceneBroadcaster"</span><span class="nt">/&gt;</span>
+<span class="linenos">29</span>
+<span class="linenos">30</span><span class="w">    </span><span class="cm">&lt;!-- Eclairage --&gt;</span>
+<span class="linenos">31</span><span class="w">    </span><span class="nt">&lt;light</span><span class="w"> </span><span class="na">type=</span><span class="s">"directional"</span><span class="w"> </span><span class="na">name=</span><span class="s">"sun"</span><span class="nt">&gt;</span>
+<span class="linenos">32</span><span class="w">      </span><span class="nt">&lt;pose&gt;</span>0<span class="w"> </span>0<span class="w"> </span>10<span class="w"> </span>0<span class="w"> </span>0<span class="w"> </span>0<span class="nt">&lt;/pose&gt;</span>
+<span class="linenos">33</span><span class="w">      </span><span class="nt">&lt;diffuse&gt;</span>0.8<span class="w"> </span>0.8<span class="w"> </span>0.8<span class="w"> </span>1<span class="nt">&lt;/diffuse&gt;</span>
+<span class="linenos">34</span><span class="w">      </span><span class="nt">&lt;specular&gt;</span>0.2<span class="w"> </span>0.2<span class="w"> </span>0.2<span class="w"> </span>1<span class="nt">&lt;/specular&gt;</span>
+<span class="linenos">35</span><span class="w">      </span><span class="nt">&lt;direction&gt;</span>-0.5<span class="w"> </span>-0.5<span class="w"> </span>-1<span class="nt">&lt;/direction&gt;</span>
+<span class="linenos">36</span><span class="w">    </span><span class="nt">&lt;/light&gt;</span>
+<span class="linenos">37</span>
+<span class="linenos">38</span><span class="w">    </span><span class="cm">&lt;!-- Interface graphique --&gt;</span>
+<span class="linenos">39</span><span class="w">    </span><span class="nt">&lt;gui</span><span class="w"> </span><span class="na">fullscreen=</span><span class="s">"0"</span><span class="nt">&gt;</span>
+<span class="linenos">40</span>
+<span class="linenos">41</span><span class="w">      </span><span class="cm">&lt;!-- Vue 3D et camera --&gt;</span>
+<span class="linenos">42</span><span class="w">      </span><span class="nt">&lt;plugin</span><span class="w"> </span><span class="na">filename=</span><span class="s">"GzScene3D"</span><span class="w"> </span><span class="na">name=</span><span class="s">"3D View"</span><span class="nt">&gt;</span>
+<span class="linenos">43</span>
+<span class="linenos">44</span><span class="w">        </span><span class="nt">&lt;ignition-gui&gt;</span>
+<span class="linenos">45</span><span class="w">          </span><span class="nt">&lt;title&gt;</span>3D<span class="w"> </span>View<span class="nt">&lt;/title&gt;</span>
+<span class="linenos">46</span><span class="w">          </span><span class="nt">&lt;property</span><span class="w"> </span><span class="na">type=</span><span class="s">"bool"</span><span class="w"> </span><span class="na">key=</span><span class="s">"showTitleBar"</span><span class="nt">&gt;</span>false<span class="nt">&lt;/property&gt;</span>
+<span class="linenos">47</span><span class="w">          </span><span class="nt">&lt;property</span><span class="w"> </span><span class="na">type=</span><span class="s">"string"</span><span class="w"> </span><span class="na">key=</span><span class="s">"state"</span><span class="nt">&gt;</span>docked<span class="nt">&lt;/property&gt;</span>
+<span class="linenos">48</span><span class="w">        </span><span class="nt">&lt;/ignition-gui&gt;</span>
+<span class="linenos">49</span>
+<span class="linenos">50</span><span class="w">        </span><span class="nt">&lt;engine&gt;</span>ogre2<span class="nt">&lt;/engine&gt;</span>
+<span class="linenos">51</span><span class="w">        </span><span class="nt">&lt;scene&gt;</span>scene<span class="nt">&lt;/scene&gt;</span>
+<span class="linenos">52</span>
+<span class="linenos">53</span><span class="w">        </span><span class="nt">&lt;ambient_light&gt;</span>0.6<span class="w"> </span>0.6<span class="w"> </span>0.6<span class="nt">&lt;/ambient_light&gt;</span>
+<span class="linenos">54</span><span class="w">        </span><span class="nt">&lt;background_color&gt;</span>0.8<span class="w"> </span>0.8<span class="w"> </span>0.8<span class="nt">&lt;/background_color&gt;</span>
+<span class="linenos">55</span>
+<span class="linenos">56</span><span class="w">        </span><span class="nt">&lt;camera_pose&gt;</span>0<span class="w"> </span>-0.55<span class="w"> </span>0.65<span class="w"> </span>0<span class="w"> </span>0.85<span class="w"> </span>1.5708<span class="nt">&lt;/camera_pose&gt;</span>
+<span class="linenos">57</span>
+<span class="linenos">58</span><span class="w">      </span><span class="nt">&lt;/plugin&gt;</span>
+<span class="linenos">59</span>
+<span class="linenos">60</span><span class="w">      </span><span class="cm">&lt;!-- Boutons Play / Pause --&gt;</span>
+<span class="linenos">61</span><span class="w">      </span><span class="nt">&lt;plugin</span><span class="w"> </span><span class="na">filename=</span><span class="s">"WorldControl"</span><span class="w"> </span><span class="na">name=</span><span class="s">"World control"</span><span class="nt">&gt;</span>
+<span class="linenos">62</span><span class="w">        </span><span class="nt">&lt;play_pause&gt;</span>true<span class="nt">&lt;/play_pause&gt;</span>
+<span class="linenos">63</span><span class="w">        </span><span class="nt">&lt;step&gt;</span>true<span class="nt">&lt;/step&gt;</span>
+<span class="linenos">64</span><span class="w">        </span><span class="nt">&lt;start_paused&gt;</span>true<span class="nt">&lt;/start_paused&gt;</span>
+<span class="linenos">65</span><span class="w">      </span><span class="nt">&lt;/plugin&gt;</span>
+<span class="linenos">66</span>
+<span class="linenos">67</span><span class="w">      </span><span class="cm">&lt;!-- Informations sur la simulation --&gt;</span>
+<span class="linenos">68</span><span class="w">      </span><span class="nt">&lt;plugin</span><span class="w"> </span><span class="na">filename=</span><span class="s">"WorldStats"</span><span class="w"> </span><span class="na">name=</span><span class="s">"World stats"</span><span class="nt">&gt;</span>
+<span class="linenos">69</span><span class="w">        </span><span class="nt">&lt;sim_time&gt;</span>true<span class="nt">&lt;/sim_time&gt;</span>
+<span class="linenos">70</span><span class="w">        </span><span class="nt">&lt;real_time&gt;</span>true<span class="nt">&lt;/real_time&gt;</span>
+<span class="linenos">71</span><span class="w">        </span><span class="nt">&lt;real_time_factor&gt;</span>true<span class="nt">&lt;/real_time_factor&gt;</span>
+<span class="linenos">72</span><span class="w">      </span><span class="nt">&lt;/plugin&gt;</span>
+<span class="linenos">73</span>
+<span class="linenos">74</span><span class="w">      </span><span class="cm">&lt;!-- Arborescence des objets --&gt;</span>
+<span class="linenos">75</span><span class="w">      </span><span class="nt">&lt;plugin</span><span class="w"> </span><span class="na">filename=</span><span class="s">"EntityTree"</span><span class="w"> </span><span class="na">name=</span><span class="s">"Entity tree"</span><span class="nt">/&gt;</span>
+<span class="linenos">76</span>
+<span class="linenos">77</span><span class="w">      </span><span class="cm">&lt;!-- Proprietes des objets --&gt;</span>
+<span class="linenos">78</span><span class="w">      </span><span class="nt">&lt;plugin</span><span class="w"> </span><span class="na">filename=</span><span class="s">"ComponentInspector"</span><span class="w"> </span><span class="na">name=</span><span class="s">"Component inspector"</span><span class="nt">/&gt;</span>
+<span class="linenos">79</span>
+<span class="linenos">80</span><span class="w">      </span><span class="cm">&lt;!-- Menu contextuel --&gt;</span>
+<span class="linenos">81</span><span class="w">      </span><span class="nt">&lt;plugin</span><span class="w"> </span><span class="na">filename=</span><span class="s">"EntityContextMenuPlugin"</span><span class="w"> </span><span class="na">name=</span><span class="s">"Entity context menu"</span><span class="nt">/&gt;</span>
+<span class="linenos">82</span>
+<span class="linenos">83</span><span class="w">      </span><span class="cm">&lt;!-- Deplacement de la camera --&gt;</span>
+<span class="linenos">84</span><span class="w">      </span><span class="nt">&lt;plugin</span><span class="w"> </span><span class="na">filename=</span><span class="s">"InteractiveViewControl"</span><span class="w"> </span><span class="na">name=</span><span class="s">"Interactive view control"</span><span class="nt">/&gt;</span>
+<span class="linenos">85</span>
+<span class="linenos">86</span><span class="w">    </span><span class="nt">&lt;/gui&gt;</span>
+<span class="linenos">87</span>
+<span class="linenos">88</span><span class="w">  </span><span class="nt">&lt;/world&gt;</span>
+<span class="linenos">89</span>
+<span class="linenos">90</span><span class="nt">&lt;/sdf&gt;</span>
+</pre></div>
+</div>
+</div>
+</div>
+</details></section>
+</section>
+<section id="mise-en-place-de-la-commande-du-pentographe">
+<h3>4.4. Mise en place de la commande du pentographe<a class="headerlink" href="#mise-en-place-de-la-commande-du-pentographe" title="Lien vers cette rubrique"></a></h3>
+<section id="adaptation-du-noeud-joint-bridge">
+<h4>Adaptation du nœud joint_bridge<a class="headerlink" href="#adaptation-du-noeud-joint-bridge" title="Lien vers cette rubrique"></a></h4>
+<p>Le modèle géométrique inverse, les dimensions Creo et la conversion des
+angles sont communs à RViz et Gazebo. Leur mise en place est décrite dans
+<a class="reference internal" href="p50s03_urdf.html#visualisation-rviz"><span class="std std-ref">Visualisation du pentographe dans RViz</span></a> (parties 4.3 et 4.4).</p>
+<p>Le launch réutilise <code class="docutils literal notranslate"><span class="pre">rviz_joint_state.launch.py</span></code>, qui charge
+<code class="docutils literal notranslate"><span class="pre">pentographe_creo.yaml</span></code>. Le paramètre <code class="docutils literal notranslate"><span class="pre">mode</span></code> du nœud <code class="docutils literal notranslate"><span class="pre">joint_bridge</span></code>
+est fixé à <code class="docutils literal notranslate"><span class="pre">gazebo</span></code> afin de publier uniquement les deux consignes moteurs.</p>
+<section id="publication-des-consignes">
+<h5>Publication des consignes<a class="headerlink" href="#publication-des-consignes" title="Lien vers cette rubrique"></a></h5>
+<p>En mode Gazebo, seuls les angles des deux moteurs sont publiés.</p>
+<div class="literal-block-wrapper docutils container" id="id17">
+<div class="code-block-caption"><span class="caption-text">joint_bridge.py</span><a class="headerlink" href="#id17" title="Lien vers ce code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">publier_gazebo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">positions</span><span class="p">):</span>
+
+    <span class="n">moteur_gauche</span> <span class="o">=</span> <span class="n">positions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">moteur_droit</span> <span class="o">=</span> <span class="n">positions</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+
+    <span class="n">msg_gauche</span> <span class="o">=</span> <span class="n">Float64</span><span class="p">()</span>
+    <span class="n">msg_gauche</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">moteur_gauche</span>
+
+    <span class="n">msg_droit</span> <span class="o">=</span> <span class="n">Float64</span><span class="p">()</span>
+    <span class="n">msg_droit</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">moteur_droit</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">pub_gauche</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="n">msg_gauche</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">pub_droit</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="n">msg_droit</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<p>Les angles des articulations passives sont également calculés
+par le nœud, mais ne sont pas transmis aux contrôleurs Gazebo.</p>
+<p>Le code complet du nœud est disponible dans <a class="reference internal" href="p50s03_urdf.html#visualisation-rviz"><span class="std std-ref">Visualisation du pentographe dans RViz</span></a>
+(partie 4.4).</p>
+</section>
+</section>
+<section id="communication-entre-ros-2-et-gazebo">
+<h4>Communication entre ROS 2 et Gazebo<a class="headerlink" href="#communication-entre-ros-2-et-gazebo" title="Lien vers cette rubrique"></a></h4>
+<p>ROS 2 et Gazebo utilisent des systèmes de communication et des
+types de messages différents.</p>
+<p>Le package <code class="docutils literal notranslate"><span class="pre">ros_gz_bridge</span></code> permet de transmettre les consignes
+de position publiées par ROS 2 aux contrôleurs de Gazebo.</p>
+<p>La conversion utilisée est :</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>std_msgs/msg/Float64
+         |
+         v
+ignition.msgs.Double
+</pre></div>
+</div>
+<p>La configuration du bridge est intégrée dans le fichier launch :</p>
+<div class="literal-block-wrapper docutils container" id="id18">
+<div class="code-block-caption"><span class="caption-text">simulation_gazebo.launch.py</span><a class="headerlink" href="#id18" title="Lien vers ce code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ros_gazebo_bridge</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+    <span class="n">package</span><span class="o">=</span><span class="s1">'ros_gz_bridge'</span><span class="p">,</span>
+    <span class="n">executable</span><span class="o">=</span><span class="s1">'parameter_bridge'</span><span class="p">,</span>
+    <span class="n">name</span><span class="o">=</span><span class="s1">'parameter_bridge'</span><span class="p">,</span>
+    <span class="n">arguments</span><span class="o">=</span><span class="p">[</span>
+        <span class="s1">'/pentographe/moteur_gauche/cmd_pos'</span>
+        <span class="s1">'@std_msgs/msg/Float64]ignition.msgs.Double'</span><span class="p">,</span>
+
+        <span class="s1">'/pentographe/moteur_droit/cmd_pos'</span>
+        <span class="s1">'@std_msgs/msg/Float64]ignition.msgs.Double'</span>
+    <span class="p">],</span>
+    <span class="n">output</span><span class="o">=</span><span class="s1">'screen'</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<p>La syntaxe utilisée est la suivante :</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>topic@type_ros]type_gazebo
+</pre></div>
+</div>
+<p>Le caractère <code class="docutils literal notranslate"><span class="pre">]</span></code> indique que la communication est réalisée
+dans le sens ROS 2 vers Gazebo.</p>
+<p>Les deux consignes sont donc transmises aux contrôleurs de
+position, sans retour des états articulaires vers ROS 2.</p>
+</section>
+</section>
+<section id="creation-du-fichier-launch">
+<h3>4.5. Création du fichier launch<a class="headerlink" href="#creation-du-fichier-launch" title="Lien vers cette rubrique"></a></h3>
+<p>Le fichier <code class="docutils literal notranslate"><span class="pre">simulation_gazebo.launch.py</span></code> permet d’automatiser
+le lancement de l’ensemble des composants de la simulation.</p>
+<p>Depuis le package <code class="docutils literal notranslate"><span class="pre">pentographe_description</span></code>, créer le dossier
+launch s’il n’existe pas déjà :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/info_indus/info_indus_tutorial/ros2_ws/src/pentographe_description
+
+mkdir<span class="w"> </span>-p<span class="w"> </span>launch
+</pre></div>
+</div>
+<p>Le fichier de lancement est enregistré dans :</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>launch/simulation_gazebo.launch.py
+</pre></div>
+</div>
+<section id="ordre-de-demarrage">
+<h4>Ordre de démarrage<a class="headerlink" href="#ordre-de-demarrage" title="Lien vers cette rubrique"></a></h4>
+<figure class="align-center" id="id19">
+<a class="reference internal image-reference" href="../_images/schema_lancement_gazebo.svg"><img alt="../_images/schema_lancement_gazebo.svg" src="../_images/schema_lancement_gazebo.svg" style="width: 60%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Ordre de démarrage des composants de la simulation Gazebo.</span><a class="headerlink" href="#id19" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="lancement-de-gazebo">
+<h4>Lancement de Gazebo<a class="headerlink" href="#lancement-de-gazebo" title="Lien vers cette rubrique"></a></h4>
+<p>Gazebo est lancé avec le moteur physique Bullet.</p>
+<p>Le fichier launch définit également la variable d’environnement
+suivante :</p>
+<div class="literal-block-wrapper docutils container" id="id20">
+<div class="code-block-caption"><span class="caption-text">simulation_gazebo.launch.py</span><a class="headerlink" href="#id20" title="Lien vers ce code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="s1">'LIBGL_ALWAYS_SOFTWARE'</span><span class="p">:</span> <span class="s1">'1'</span>
+</pre></div>
+</div>
+</div>
+<p>Cette variable force l’utilisation du rendu graphique logiciel.</p>
+<p>Elle a été ajoutée afin de résoudre un problème d’affichage
+rencontré lors de l’utilisation de Gazebo dans VirtualBox.</p>
+<p>Sur une machine disposant d’une accélération graphique compatible,
+ce paramètre peut être retiré après vérification du fonctionnement.</p>
+<p>La variable <code class="docutils literal notranslate"><span class="pre">IGN_GAZEBO_RESOURCE_PATH</span></code> est également complétée
+avec le chemin du package afin de faciliter la résolution des
+ressources utilisées par la simulation.</p>
+</section>
+<section id="importation-du-pentographe">
+<h4>Importation du pentographe<a class="headerlink" href="#importation-du-pentographe" title="Lien vers cette rubrique"></a></h4>
+<p>Le modèle SDF est importé dans Gazebo à l’aide de l’exécutable
+<code class="docutils literal notranslate"><span class="pre">create</span></code> du package <code class="docutils literal notranslate"><span class="pre">ros_gz_sim</span></code>.</p>
+<div class="literal-block-wrapper docutils container" id="id21">
+<div class="code-block-caption"><span class="caption-text">simulation_gazebo.launch.py</span><a class="headerlink" href="#id21" title="Lien vers ce code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">spawn_robot</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+    <span class="n">package</span><span class="o">=</span><span class="s1">'ros_gz_sim'</span><span class="p">,</span>
+    <span class="n">executable</span><span class="o">=</span><span class="s1">'create'</span><span class="p">,</span>
+    <span class="n">arguments</span><span class="o">=</span><span class="p">[</span>
+        <span class="s1">'-world'</span><span class="p">,</span> <span class="s1">'pentographe_world'</span><span class="p">,</span>
+        <span class="s1">'-name'</span><span class="p">,</span> <span class="s1">'pentographe'</span><span class="p">,</span>
+        <span class="s1">'-file'</span><span class="p">,</span> <span class="n">sdf_file</span><span class="p">,</span>
+        <span class="s1">'-x'</span><span class="p">,</span> <span class="s1">'0'</span><span class="p">,</span>
+        <span class="s1">'-y'</span><span class="p">,</span> <span class="s1">'0'</span><span class="p">,</span>
+        <span class="s1">'-z'</span><span class="p">,</span> <span class="s1">'0.1'</span><span class="p">,</span>
+        <span class="s1">'-R'</span><span class="p">,</span> <span class="s1">'1.5707963'</span><span class="p">,</span>
+        <span class="s1">'-P'</span><span class="p">,</span> <span class="s1">'0'</span><span class="p">,</span>
+        <span class="s1">'-Y'</span><span class="p">,</span> <span class="s1">'0'</span>
+    <span class="p">],</span>
+    <span class="n">output</span><span class="o">=</span><span class="s1">'screen'</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<p>Le modèle est positionné à une hauteur de 0.1 m.</p>
+<p>Une rotation de 90 degrés autour de l’axe X est appliquée lors
+de l’importation afin de placer le plan du mécanisme horizontalement.</p>
+<p>Le plan XZ du modèle devient ainsi parallèle au plan XY
+du monde Gazebo.</p>
+</section>
+<section id="demarrage-des-noeuds-de-commande">
+<h4>Démarrage des nœuds de commande<a class="headerlink" href="#demarrage-des-noeuds-de-commande" title="Lien vers cette rubrique"></a></h4>
+<p>Une temporisation de cinq secondes est utilisée avant
+l’importation du modèle, afin de laisser Gazebo démarrer.</p>
+<p>Une fois le processus d’importation terminé, son code de retour
+est vérifié.</p>
+<p>Si l’importation a réussi, le fichier launch démarre :</p>
+<ul class="simple">
+<li><p>Le bridge ROS 2 / Gazebo.</p></li>
+<li><p>Le nœud du modèle géométrique inverse.</p></li>
+<li><p>Le nœud <code class="docutils literal notranslate"><span class="pre">joint_bridge</span></code> en mode Gazebo.</p></li>
+<li><p>RQT après une temporisation supplémentaire de trois secondes.</p></li>
+</ul>
+<p>Le mode Gazebo est sélectionné par le paramètre suivant :</p>
+<div class="literal-block-wrapper docutils container" id="id22">
+<div class="code-block-caption"><span class="caption-text">simulation_gazebo.launch.py</span><a class="headerlink" href="#id22" title="Lien vers ce code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">parameters</span><span class="o">=</span><span class="p">[{</span><span class="s1">'mode'</span><span class="p">:</span> <span class="s1">'gazebo'</span><span class="p">}]</span>
+</pre></div>
+</div>
+</div>
+<p>Si l’importation échoue, le lancement est interrompu.</p>
+<p>La fermeture du processus Gazebo entraîne également l’arrêt
+des autres composants lancés.</p>
+</section>
+<section id="configuration-de-rqt">
+<h4>Configuration de RQT<a class="headerlink" href="#configuration-de-rqt" title="Lien vers cette rubrique"></a></h4>
+<p>La perspective RQT <code class="docutils literal notranslate"><span class="pre">config/pentographe.perspective</span></code> est réutilisée
+et chargée automatiquement par le launch. Sa création est décrite dans
+<a class="reference internal" href="p50s03_urdf.html#visualisation-rviz"><span class="std std-ref">Visualisation du pentographe dans RViz</span></a> (partie 4.7).</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Code source complet du fichier simulation_gazebo.launch.py</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="literal-block-wrapper docutils container" id="id23">
+<div class="code-block-caption"><span class="caption-text">simulation_gazebo.launch.py</span><a class="headerlink" href="#id23" title="Lien vers ce code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="linenos">  2</span>
+<span class="linenos">  3</span><span class="kn">from</span><span class="w"> </span><span class="nn">launch</span><span class="w"> </span><span class="kn">import</span> <span class="n">LaunchDescription</span>
+<span class="linenos">  4</span><span class="kn">from</span><span class="w"> </span><span class="nn">launch.actions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<span class="linenos">  5</span>    <span class="n">ExecuteProcess</span><span class="p">,</span>
+<span class="linenos">  6</span>    <span class="n">IncludeLaunchDescription</span><span class="p">,</span>
+<span class="linenos">  7</span>    <span class="n">TimerAction</span><span class="p">,</span>
+<span class="linenos">  8</span>    <span class="n">RegisterEventHandler</span><span class="p">,</span>
+<span class="linenos">  9</span>    <span class="n">EmitEvent</span>
+<span class="linenos"> 10</span><span class="p">)</span>
+<span class="linenos"> 11</span><span class="kn">from</span><span class="w"> </span><span class="nn">launch.event_handlers</span><span class="w"> </span><span class="kn">import</span> <span class="n">OnProcessExit</span>
+<span class="linenos"> 12</span><span class="kn">from</span><span class="w"> </span><span class="nn">launch.events</span><span class="w"> </span><span class="kn">import</span> <span class="n">Shutdown</span>
+<span class="linenos"> 13</span><span class="kn">from</span><span class="w"> </span><span class="nn">launch.launch_description_sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">PythonLaunchDescriptionSource</span>
+<span class="linenos"> 14</span>
+<span class="linenos"> 15</span><span class="kn">from</span><span class="w"> </span><span class="nn">launch_ros.actions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
+<span class="linenos"> 16</span>
+<span class="linenos"> 17</span><span class="kn">from</span><span class="w"> </span><span class="nn">ament_index_python.packages</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_package_share_directory</span>
+<span class="linenos"> 18</span>
+<span class="linenos"> 19</span>
+<span class="linenos"> 20</span><span class="k">def</span><span class="w"> </span><span class="nf">generate_launch_description</span><span class="p">():</span>
+<span class="linenos"> 21</span>
+<span class="linenos"> 22</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 23</span>    <span class="c1"># CHEMINS DES PACKAGES</span>
+<span class="linenos"> 24</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 25</span>
+<span class="linenos"> 26</span>    <span class="n">description_dir</span> <span class="o">=</span> <span class="n">get_package_share_directory</span><span class="p">(</span>
+<span class="linenos"> 27</span>        <span class="s1">'pentographe_description'</span>
+<span class="linenos"> 28</span>    <span class="p">)</span>
+<span class="linenos"> 29</span>
+<span class="linenos"> 30</span>    <span class="n">kinematics_dir</span> <span class="o">=</span> <span class="n">get_package_share_directory</span><span class="p">(</span>
+<span class="linenos"> 31</span>        <span class="s1">'pentographe_kinematics'</span>
+<span class="linenos"> 32</span>    <span class="p">)</span>
+<span class="linenos"> 33</span>
+<span class="linenos"> 34</span>    <span class="n">world_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+<span class="linenos"> 35</span>        <span class="n">description_dir</span><span class="p">,</span>
+<span class="linenos"> 36</span>        <span class="s1">'worlds'</span><span class="p">,</span>
+<span class="linenos"> 37</span>        <span class="s1">'pentographe_world.sdf'</span>
+<span class="linenos"> 38</span>    <span class="p">)</span>
+<span class="linenos"> 39</span>
+<span class="linenos"> 40</span>    <span class="n">sdf_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+<span class="linenos"> 41</span>        <span class="n">description_dir</span><span class="p">,</span>
+<span class="linenos"> 42</span>        <span class="s1">'sdf'</span><span class="p">,</span>
+<span class="linenos"> 43</span>        <span class="s1">'pentographe.sdf'</span>
+<span class="linenos"> 44</span>    <span class="p">)</span>
+<span class="linenos"> 45</span>
+<span class="linenos"> 46</span>    <span class="n">perspective_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+<span class="linenos"> 47</span>        <span class="n">description_dir</span><span class="p">,</span>
+<span class="linenos"> 48</span>        <span class="s1">'config'</span><span class="p">,</span>
+<span class="linenos"> 49</span>        <span class="s1">'pentographe.perspective'</span>
+<span class="linenos"> 50</span>    <span class="p">)</span>
+<span class="linenos"> 51</span>
+<span class="linenos"> 52</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 53</span>    <span class="c1"># LANCEMENT DE GAZEBO</span>
+<span class="linenos"> 54</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 55</span>
+<span class="linenos"> 56</span>    <span class="n">gazebo</span> <span class="o">=</span> <span class="n">ExecuteProcess</span><span class="p">(</span>
+<span class="linenos"> 57</span>        <span class="n">cmd</span><span class="o">=</span><span class="p">[</span>
+<span class="linenos"> 58</span>            <span class="s1">'ign'</span><span class="p">,</span> <span class="s1">'gazebo'</span><span class="p">,</span>
+<span class="linenos"> 59</span>            <span class="n">world_file</span><span class="p">,</span>
+<span class="linenos"> 60</span>            <span class="s1">'--physics-engine'</span><span class="p">,</span>
+<span class="linenos"> 61</span>            <span class="s1">'ignition-physics-bullet-plugin'</span><span class="p">,</span>
+<span class="linenos"> 62</span>            <span class="s1">'-r'</span><span class="p">,</span>
+<span class="linenos"> 63</span>            <span class="s1">'-v'</span><span class="p">,</span> <span class="s1">'3'</span>
+<span class="linenos"> 64</span>        <span class="p">],</span>
+<span class="linenos"> 65</span>        <span class="n">additional_env</span><span class="o">=</span><span class="p">{</span>
+<span class="linenos"> 66</span>            <span class="s1">'LIBGL_ALWAYS_SOFTWARE'</span><span class="p">:</span> <span class="s1">'1'</span><span class="p">,</span>
+<span class="linenos"> 67</span>
+<span class="linenos"> 68</span>            <span class="s1">'IGN_GAZEBO_RESOURCE_PATH'</span><span class="p">:</span> <span class="n">os</span><span class="o">.</span><span class="n">pathsep</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+<span class="linenos"> 69</span>                <span class="nb">filter</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">[</span>
+<span class="linenos"> 70</span>                    <span class="n">description_dir</span><span class="p">,</span>
+<span class="linenos"> 71</span>                    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'IGN_GAZEBO_RESOURCE_PATH'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
+<span class="linenos"> 72</span>                <span class="p">])</span>
+<span class="linenos"> 73</span>            <span class="p">)</span>
+<span class="linenos"> 74</span>        <span class="p">},</span>
+<span class="linenos"> 75</span>        <span class="n">output</span><span class="o">=</span><span class="s1">'screen'</span>
+<span class="linenos"> 76</span>    <span class="p">)</span>
+<span class="linenos"> 77</span>
+<span class="linenos"> 78</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 79</span>    <span class="c1"># IMPORTATION DU PENTOGRAPHE</span>
+<span class="linenos"> 80</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 81</span>
+<span class="linenos"> 82</span>    <span class="n">spawn_robot</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+<span class="linenos"> 83</span>        <span class="n">package</span><span class="o">=</span><span class="s1">'ros_gz_sim'</span><span class="p">,</span>
+<span class="linenos"> 84</span>        <span class="n">executable</span><span class="o">=</span><span class="s1">'create'</span><span class="p">,</span>
+<span class="linenos"> 85</span>        <span class="n">arguments</span><span class="o">=</span><span class="p">[</span>
+<span class="linenos"> 86</span>            <span class="s1">'-world'</span><span class="p">,</span> <span class="s1">'pentographe_world'</span><span class="p">,</span>
+<span class="linenos"> 87</span>            <span class="s1">'-name'</span><span class="p">,</span> <span class="s1">'pentographe'</span><span class="p">,</span>
+<span class="linenos"> 88</span>            <span class="s1">'-file'</span><span class="p">,</span> <span class="n">sdf_file</span><span class="p">,</span>
+<span class="linenos"> 89</span>            <span class="s1">'-x'</span><span class="p">,</span> <span class="s1">'0'</span><span class="p">,</span>
+<span class="linenos"> 90</span>            <span class="s1">'-y'</span><span class="p">,</span> <span class="s1">'0'</span><span class="p">,</span>
+<span class="linenos"> 91</span>            <span class="s1">'-z'</span><span class="p">,</span> <span class="s1">'0.1'</span><span class="p">,</span>
+<span class="linenos"> 92</span>            <span class="s1">'-R'</span><span class="p">,</span> <span class="s1">'1.5707963'</span><span class="p">,</span>
+<span class="linenos"> 93</span>            <span class="s1">'-P'</span><span class="p">,</span> <span class="s1">'0'</span><span class="p">,</span>
+<span class="linenos"> 94</span>            <span class="s1">'-Y'</span><span class="p">,</span> <span class="s1">'0'</span>
+<span class="linenos"> 95</span>        <span class="p">],</span>
+<span class="linenos"> 96</span>        <span class="n">output</span><span class="o">=</span><span class="s1">'screen'</span>
+<span class="linenos"> 97</span>    <span class="p">)</span>
+<span class="linenos"> 98</span>
+<span class="linenos"> 99</span>    <span class="c1"># Attendre le demarrage de Gazebo</span>
+<span class="linenos">100</span>    <span class="n">delayed_spawn</span> <span class="o">=</span> <span class="n">TimerAction</span><span class="p">(</span>
+<span class="linenos">101</span>        <span class="n">period</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span>
+<span class="linenos">102</span>        <span class="n">actions</span><span class="o">=</span><span class="p">[</span><span class="n">spawn_robot</span><span class="p">]</span>
+<span class="linenos">103</span>    <span class="p">)</span>
+<span class="linenos">104</span>
+<span class="linenos">105</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">106</span>    <span class="c1"># BRIDGE ROS2 / GAZEBO</span>
+<span class="linenos">107</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">108</span>
+<span class="linenos">109</span>    <span class="n">ros_gazebo_bridge</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+<span class="linenos">110</span>        <span class="n">package</span><span class="o">=</span><span class="s1">'ros_gz_bridge'</span><span class="p">,</span>
+<span class="linenos">111</span>        <span class="n">executable</span><span class="o">=</span><span class="s1">'parameter_bridge'</span><span class="p">,</span>
+<span class="linenos">112</span>        <span class="n">name</span><span class="o">=</span><span class="s1">'parameter_bridge'</span><span class="p">,</span>
+<span class="linenos">113</span>        <span class="n">arguments</span><span class="o">=</span><span class="p">[</span>
+<span class="linenos">114</span>            <span class="s1">'/pentographe/moteur_gauche/cmd_pos'</span>
+<span class="linenos">115</span>            <span class="s1">'@std_msgs/msg/Float64]ignition.msgs.Double'</span><span class="p">,</span>
+<span class="linenos">116</span>
+<span class="linenos">117</span>            <span class="s1">'/pentographe/moteur_droit/cmd_pos'</span>
+<span class="linenos">118</span>            <span class="s1">'@std_msgs/msg/Float64]ignition.msgs.Double'</span>
+<span class="linenos">119</span>        <span class="p">],</span>
+<span class="linenos">120</span>        <span class="n">output</span><span class="o">=</span><span class="s1">'screen'</span>
+<span class="linenos">121</span>    <span class="p">)</span>
+<span class="linenos">122</span>
+<span class="linenos">123</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">124</span>    <span class="c1"># CINEMATIQUE INVERSE D'ANDREEA</span>
+<span class="linenos">125</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">126</span>
+<span class="linenos">127</span>    <span class="n">kinematics</span> <span class="o">=</span> <span class="n">IncludeLaunchDescription</span><span class="p">(</span>
+<span class="linenos">128</span>        <span class="n">PythonLaunchDescriptionSource</span><span class="p">(</span>
+<span class="linenos">129</span>            <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+<span class="linenos">130</span>                <span class="n">kinematics_dir</span><span class="p">,</span>
+<span class="linenos">131</span>                <span class="s1">'launch'</span><span class="p">,</span>
+<span class="linenos">132</span>                <span class="s1">'rviz_joint_state.launch.py'</span>
+<span class="linenos">133</span>            <span class="p">)</span>
+<span class="linenos">134</span>        <span class="p">)</span>
+<span class="linenos">135</span>    <span class="p">)</span>
+<span class="linenos">136</span>
+<span class="linenos">137</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">138</span>    <span class="c1"># CONVERSION DES ANGLES MOTEURS</span>
+<span class="linenos">139</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">140</span>
+<span class="linenos">141</span>    <span class="n">gazebo_joint_bridge</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+<span class="linenos">142</span>    <span class="n">package</span><span class="o">=</span><span class="s1">'pentographe_description'</span><span class="p">,</span>
+<span class="linenos">143</span>    <span class="n">executable</span><span class="o">=</span><span class="s1">'joint_bridge'</span><span class="p">,</span>
+<span class="linenos">144</span>    <span class="n">name</span><span class="o">=</span><span class="s1">'gazebo_joint_bridge'</span><span class="p">,</span>
+<span class="linenos">145</span>    <span class="n">parameters</span><span class="o">=</span><span class="p">[{</span><span class="s1">'mode'</span><span class="p">:</span> <span class="s1">'gazebo'</span><span class="p">}],</span>
+<span class="linenos">146</span>    <span class="n">output</span><span class="o">=</span><span class="s1">'screen'</span>
+<span class="linenos">147</span>    <span class="p">)</span>
+<span class="linenos">148</span>
+<span class="linenos">149</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">150</span>    <span class="c1"># INTERFACE RQT</span>
+<span class="linenos">151</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">152</span>
+<span class="linenos">153</span>    <span class="n">rqt</span> <span class="o">=</span> <span class="n">ExecuteProcess</span><span class="p">(</span>
+<span class="linenos">154</span>        <span class="n">cmd</span><span class="o">=</span><span class="p">[</span>
+<span class="linenos">155</span>            <span class="s1">'rqt'</span><span class="p">,</span>
+<span class="linenos">156</span>            <span class="s1">'--perspective-file'</span><span class="p">,</span>
+<span class="linenos">157</span>            <span class="n">perspective_file</span>
+<span class="linenos">158</span>        <span class="p">],</span>
+<span class="linenos">159</span>        <span class="n">output</span><span class="o">=</span><span class="s1">'screen'</span>
+<span class="linenos">160</span>    <span class="p">)</span>
+<span class="linenos">161</span>
+<span class="linenos">162</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">163</span>    <span class="c1"># DEMARRAGE APRES IMPORTATION DU ROBOT</span>
+<span class="linenos">164</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">165</span>
+<span class="linenos">166</span>    <span class="k">def</span><span class="w"> </span><span class="nf">after_spawn</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+<span class="linenos">167</span>
+<span class="linenos">168</span>        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+<span class="linenos">169</span>            <span class="k">return</span> <span class="p">[</span>
+<span class="linenos">170</span>                <span class="n">EmitEvent</span><span class="p">(</span>
+<span class="linenos">171</span>                    <span class="n">event</span><span class="o">=</span><span class="n">Shutdown</span><span class="p">(</span>
+<span class="linenos">172</span>                        <span class="n">reason</span><span class="o">=</span><span class="s1">'Echec importation du pentographe'</span>
+<span class="linenos">173</span>                    <span class="p">)</span>
+<span class="linenos">174</span>                <span class="p">)</span>
+<span class="linenos">175</span>            <span class="p">]</span>
+<span class="linenos">176</span>
+<span class="linenos">177</span>        <span class="k">return</span> <span class="p">[</span>
+<span class="linenos">178</span>            <span class="n">ros_gazebo_bridge</span><span class="p">,</span>
+<span class="linenos">179</span>            <span class="n">kinematics</span><span class="p">,</span>
+<span class="linenos">180</span>            <span class="n">gazebo_joint_bridge</span><span class="p">,</span>
+<span class="linenos">181</span>            <span class="n">TimerAction</span><span class="p">(</span>
+<span class="linenos">182</span>                <span class="n">period</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span>
+<span class="linenos">183</span>                <span class="n">actions</span><span class="o">=</span><span class="p">[</span><span class="n">rqt</span><span class="p">]</span>
+<span class="linenos">184</span>            <span class="p">)</span>
+<span class="linenos">185</span>        <span class="p">]</span>
+<span class="linenos">186</span>
+<span class="linenos">187</span>    <span class="n">start_control</span> <span class="o">=</span> <span class="n">RegisterEventHandler</span><span class="p">(</span>
+<span class="linenos">188</span>        <span class="n">OnProcessExit</span><span class="p">(</span>
+<span class="linenos">189</span>            <span class="n">target_action</span><span class="o">=</span><span class="n">spawn_robot</span><span class="p">,</span>
+<span class="linenos">190</span>            <span class="n">on_exit</span><span class="o">=</span><span class="n">after_spawn</span>
+<span class="linenos">191</span>        <span class="p">)</span>
+<span class="linenos">192</span>    <span class="p">)</span>
+<span class="linenos">193</span>
+<span class="linenos">194</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">195</span>    <span class="c1"># ARRET GLOBAL SI GAZEBO EST FERME</span>
+<span class="linenos">196</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">197</span>
+<span class="linenos">198</span>    <span class="n">shutdown_gazebo</span> <span class="o">=</span> <span class="n">RegisterEventHandler</span><span class="p">(</span>
+<span class="linenos">199</span>        <span class="n">OnProcessExit</span><span class="p">(</span>
+<span class="linenos">200</span>            <span class="n">target_action</span><span class="o">=</span><span class="n">gazebo</span><span class="p">,</span>
+<span class="linenos">201</span>            <span class="n">on_exit</span><span class="o">=</span><span class="p">[</span>
+<span class="linenos">202</span>                <span class="n">EmitEvent</span><span class="p">(</span>
+<span class="linenos">203</span>                    <span class="n">event</span><span class="o">=</span><span class="n">Shutdown</span><span class="p">(</span>
+<span class="linenos">204</span>                        <span class="n">reason</span><span class="o">=</span><span class="s1">'Gazebo ferme'</span>
+<span class="linenos">205</span>                    <span class="p">)</span>
+<span class="linenos">206</span>                <span class="p">)</span>
+<span class="linenos">207</span>            <span class="p">]</span>
+<span class="linenos">208</span>        <span class="p">)</span>
+<span class="linenos">209</span>    <span class="p">)</span>
+<span class="linenos">210</span>
+<span class="linenos">211</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">212</span>    <span class="c1"># LANCEMENT GLOBAL</span>
+<span class="linenos">213</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">214</span>
+<span class="linenos">215</span>    <span class="k">return</span> <span class="n">LaunchDescription</span><span class="p">([</span>
+<span class="linenos">216</span>        <span class="n">start_control</span><span class="p">,</span>
+<span class="linenos">217</span>        <span class="n">shutdown_gazebo</span><span class="p">,</span>
+<span class="linenos">218</span>        <span class="n">gazebo</span><span class="p">,</span>
+<span class="linenos">219</span>        <span class="n">delayed_spawn</span>
+<span class="linenos">220</span>    <span class="p">])</span>
+</pre></div>
+</div>
+</div>
+</div>
+</details></section>
+</section>
+<section id="configuration-du-package">
+<h3>4.6. Configuration du package<a class="headerlink" href="#configuration-du-package" title="Lien vers cette rubrique"></a></h3>
+<p>Pour que les fichiers nécessaires à la simulation soient accessibles
+après compilation, il faut compléter la configuration du package
+<code class="docutils literal notranslate"><span class="pre">pentographe_description</span></code>.</p>
+<section id="configuration-de-setup-py">
+<h4>Configuration de setup.py<a class="headerlink" href="#configuration-de-setup-py" title="Lien vers cette rubrique"></a></h4>
+<p>Le fichier <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> permet notamment d’installer les fichiers
+de ressources dans le répertoire partagé du package.</p>
+<p>Les dossiers <code class="docutils literal notranslate"><span class="pre">sdf</span></code> et <code class="docutils literal notranslate"><span class="pre">worlds</span></code> sont ajoutés à la liste
+<code class="docutils literal notranslate"><span class="pre">data_files</span></code> :</p>
+<div class="literal-block-wrapper docutils container" id="id24">
+<div class="code-block-caption"><span class="caption-text">setup.py</span><a class="headerlink" href="#id24" title="Lien vers ce code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'share'</span><span class="p">,</span> <span class="n">package_name</span><span class="p">,</span> <span class="s1">'sdf'</span><span class="p">),</span>
+ <span class="n">glob</span><span class="p">(</span><span class="s1">'sdf/*.sdf'</span><span class="p">)),</span>
+
+<span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'share'</span><span class="p">,</span> <span class="n">package_name</span><span class="p">,</span> <span class="s1">'worlds'</span><span class="p">),</span>
+ <span class="n">glob</span><span class="p">(</span><span class="s1">'worlds/*.sdf'</span><span class="p">)),</span>
+</pre></div>
+</div>
+</div>
+<p>Les autres ressources et le point d’entrée de <code class="docutils literal notranslate"><span class="pre">joint_bridge</span></code> sont
+communs à RViz. Voir <a class="reference internal" href="p50s03_urdf.html#visualisation-rviz"><span class="std std-ref">Visualisation du pentographe dans RViz</span></a> (partie 4.9) pour le
+fichier <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> complet.</p>
+</section>
+<section id="configuration-de-package-xml">
+<h4>Configuration de package.xml<a class="headerlink" href="#configuration-de-package-xml" title="Lien vers cette rubrique"></a></h4>
+<p>Les dépendances nécessaires à la simulation Gazebo sont déclarées
+dans le fichier <code class="docutils literal notranslate"><span class="pre">package.xml</span></code> :</p>
+<div class="literal-block-wrapper docutils container" id="id25">
+<div class="code-block-caption"><span class="caption-text">package.xml</span><a class="headerlink" href="#id25" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;exec_depend&gt;</span>ros_gz_sim<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="nt">&lt;exec_depend&gt;</span>ros_gz_bridge<span class="nt">&lt;/exec_depend&gt;</span>
+</pre></div>
+</div>
+</div>
+<p>Les autres dépendances et le fichier <code class="docutils literal notranslate"><span class="pre">package.xml</span></code> complet sont
+présentés dans <a class="reference internal" href="p50s03_urdf.html#visualisation-rviz"><span class="std std-ref">Visualisation du pentographe dans RViz</span></a> (partie 4.9).</p>
+<p>Après modification de ces fichiers, recompiler le package en suivant
+la procédure présentée dans la partie 3.2.</p>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Pied de page">
+        <a href="p50s07_tests.html" class="btn btn-neutral float-left" title="Tests du modèle géométrique" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Précédent</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Andreea BUJOR, Zilan DUMAN, Clément LAFROUJI.</p>
+  </div>
+
+  Compilé avec <a href="https://www.sphinx-doc.org/">Sphinx</a> en utilisant un
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thème</a>
+    fourni par <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

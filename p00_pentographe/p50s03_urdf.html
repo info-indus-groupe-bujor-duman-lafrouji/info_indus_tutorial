@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Génération de la description URDF du système 5 barres &mdash; Documentation Pantographe robotisé avec Raspberry Pi 5 et ROS 2 1</title>
+  <title>Visualisation du pentographe dans RViz &mdash; Documentation Pantographe robotisé avec Raspberry Pi 5 et ROS 2 1</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
@@ -24,6 +24,7 @@
       <script src="../_static/copybutton.js?v=30646c52"></script>
       <script src="../_static/translations.js?v=e6b791cb"></script>
       <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Recherche" href="../search.html" />
@@ -56,16 +57,17 @@
 <li class="toctree-l2 current"><a class="reference internal" href="p50s00_index.html#demarche-du-projet">Démarche du projet</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="p50s01_material_description.html">Description du matériel de la plateforme système 5 barres</a></li>
 <li class="toctree-l3"><a class="reference internal" href="p50s02_mechanical_description.html">Description mécanique de la plateforme système 5 barres</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">Génération de la description URDF du système 5 barres</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#pieces-de-l-assemblage">Pièces de l’assemblage</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#extraction-des-pieces-au-format-step">Extraction des pièces au format STEP</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#conversion-des-pieces-au-format-collada">Conversion des pièces au format COLLADA</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#creation-du-fichier-urdf">Création du fichier URDF</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Visualisation du pentographe dans RViz</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#objectif">1. Objectif</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#architecture-de-la-visualisation">2. Architecture de la visualisation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lancement-et-utilisation">3. Lancement et utilisation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mise-en-place-de-la-visualisation">4. Mise en place de la visualisation</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="p50s04_kinematics.html">Modèles géométriques direct et inverse du système 5 barres</a></li>
 <li class="toctree-l3"><a class="reference internal" href="p50s06_ros2_package.html">Package ROS 2 : nœuds cinématiques du pantographe</a></li>
 <li class="toctree-l3"><a class="reference internal" href="p50s07_tests.html">Tests du modèle géométrique</a></li>
+<li class="toctree-l3"><a class="reference internal" href="p50s10_gazebo.html">Simulation du pentographe dans Gazebo</a></li>
 </ul>
 </li>
 </ul>
@@ -87,7 +89,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="p50s00_index.html">Système 5 barres de dessin robotisé avec Raspberry Pi et ROS 2</a></li>
-      <li class="breadcrumb-item active">Génération de la description URDF du système 5 barres</li>
+      <li class="breadcrumb-item active">Visualisation du pentographe dans RViz</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/p00_pentographe/p50s03_urdf.rst.txt" rel="nofollow"> Afficher la source de la page</a>
       </li>
@@ -97,60 +99,292 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="generation-de-la-description-urdf-du-systeme-5-barres">
-<span id="urdf"></span><h1>Génération de la description URDF du système 5 barres<a class="headerlink" href="#generation-de-la-description-urdf-du-systeme-5-barres" title="Lien vers cette rubrique"></a></h1>
-<p>Pour visualiser et simuler le système 5 barres avec ROS 2, nous avons besoin de le décrire
-dans un fichier URDF (<em>Unified Robot Description Format</em>) : la liste de ses pièces
-(<em>links</em>), des liaisons entre elles (<em>joints</em>) et de leurs modèles 3D.</p>
-<p>Nous partons du modèle 3D au format STEP conçu et réalisé par M. Olivier PICCIN.</p>
+  <section id="visualisation-du-pentographe-dans-rviz">
+<span id="visualisation-rviz"></span><span id="urdf"></span><h1>Visualisation du pentographe dans RViz<a class="headerlink" href="#visualisation-du-pentographe-dans-rviz" title="Lien vers cette rubrique"></a></h1>
+<section id="objectif">
+<h2>1. Objectif<a class="headerlink" href="#objectif" title="Lien vers cette rubrique"></a></h2>
+<p>L’objectif est de visualiser le mouvement du pentographe dans RViz à partir
+d’une position cible du crayon.</p>
+<p>En publiant les coordonnées X et Y souhaitées sur le topic <code class="docutils literal notranslate"><span class="pre">/pen_target</span></code>,
+le système calcule les angles des articulations nécessaires pour atteindre
+cette position et actualise la représentation 3D du mécanisme.</p>
+<p>Contrairement à Gazebo, RViz ne réalise pas de simulation physique.
+Il permet de vérifier les configurations du mécanisme à partir des positions
+articulaires calculées, sans prendre en compte les masses, les efforts ou
+les collisions.</p>
+<p>Le modèle URDF (<em>Unified Robot Description Format</em>) décrit les pièces
+(<em>links</em>), leurs liaisons (<em>joints</em>) et leurs modèles 3D.</p>
+</section>
+<section id="architecture-de-la-visualisation">
+<h2>2. Architecture de la visualisation<a class="headerlink" href="#architecture-de-la-visualisation" title="Lien vers cette rubrique"></a></h2>
+<p>Les coordonnées X et Y sont transmises au package <code class="docutils literal notranslate"><span class="pre">pentographe_kinematics</span></code>.
+Le modèle géométrique inverse calcule les orientations absolues des quatre bras.</p>
+<p>Le nœud <code class="docutils literal notranslate"><span class="pre">joint_bridge</span></code> convertit ces orientations en angles articulaires
+relatifs compatibles avec le modèle URDF.</p>
+<p>Le nœud <code class="docutils literal notranslate"><span class="pre">robot_state_publisher</span></code> utilise ensuite ces angles et la description
+URDF pour calculer les transformations entre les repères du robot.
+RViz exploite ces transformations pour actualiser la représentation 3D.</p>
+<section id="schema-de-communication">
+<h3>2.1. Schéma de communication<a class="headerlink" href="#schema-de-communication" title="Lien vers cette rubrique"></a></h3>
 <figure class="align-center" id="id1">
-<img alt="../_images/pantograph_step_model.png" src="../_images/pantograph_step_model.png" />
+<a class="reference internal image-reference" href="../_images/schema_communication_rviz.svg"><img alt="../_images/schema_communication_rviz.svg" src="../_images/schema_communication_rviz.svg" style="width: 50%;" />
+</a>
 <figcaption>
-<p><span class="caption-text">Modèle 3D de l’assemblage.</span><a class="headerlink" href="#id1" title="Lien vers cette image"></a></p>
+<p><span class="caption-text">Schéma de communication ROS 2 pour la visualisation du pentographe dans RViz.</span><a class="headerlink" href="#id1" title="Lien vers cette image"></a></p>
 </figcaption>
 </figure>
-<section id="pieces-de-l-assemblage">
-<h2>Pièces de l’assemblage<a class="headerlink" href="#pieces-de-l-assemblage" title="Lien vers cette rubrique"></a></h2>
-<p>L’assemblage comporte cinq pièces principales. Dans l’URDF, nous leur donnons les noms suivants :</p>
+</section>
+<section id="role-des-differents-composants">
+<h3>2.2. Rôle des différents composants<a class="headerlink" href="#role-des-differents-composants" title="Lien vers cette rubrique"></a></h3>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Composant</p></th>
+<th class="head"><p>Fonction</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>RQT</p></td>
+<td><p>Publication de la position cible du crayon.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">joint_bridge</span></code></p></td>
+<td><p>Conversion des orientations absolues en angles articulaires relatifs.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">robot_state_publisher</span></code></p></td>
+<td><p>Calcul et publication des transformations entre les repères.</p></td>
+</tr>
+<tr class="row-odd"><td><p>RViz</p></td>
+<td><p>Visualisation de la configuration du mécanisme.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="topics-ros-2-utilises">
+<h3>2.3. Topics ROS 2 utilisés<a class="headerlink" href="#topics-ros-2-utilises" title="Lien vers cette rubrique"></a></h3>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 30.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Topic</p></th>
+<th class="head"><p>Type de message</p></th>
+<th class="head"><p>Informations transmises</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/pen_target</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">geometry_msgs/msg/Point</span></code></p></td>
+<td><p>Position cible du crayon en mètres.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/pantograph_angles</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sensor_msgs/msg/JointState</span></code></p></td>
+<td><p>Orientations absolues des quatre bras en radians.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/joint_states</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sensor_msgs/msg/JointState</span></code></p></td>
+<td><p>Angles articulaires compatibles avec l’URDF, en radians.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/robot_description</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">std_msgs/msg/String</span></code></p></td>
+<td><p>Description URDF du robot.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="lancement-et-utilisation">
+<h2>3. Lancement et utilisation<a class="headerlink" href="#lancement-et-utilisation" title="Lien vers cette rubrique"></a></h2>
+<section id="compilation-des-packages">
+<h3>3.1. Compilation des packages<a class="headerlink" href="#compilation-des-packages" title="Lien vers cette rubrique"></a></h3>
+<p>La visualisation utilise les packages <code class="docutils literal notranslate"><span class="pre">pentographe_description</span></code> et
+<code class="docutils literal notranslate"><span class="pre">pentographe_kinematics</span></code> sous ROS 2 Humble.</p>
+<p>Depuis un terminal, se placer dans le workspace ROS 2 :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/info_indus/info_indus_tutorial/ros2_ws
+</pre></div>
+</div>
+<p>Charger l’environnement ROS 2 Humble :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>/opt/ros/humble/setup.bash
+</pre></div>
+</div>
+<p>Compiler les deux packages nécessaires :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>colcon<span class="w"> </span>build<span class="w"> </span>--packages-select<span class="w"> </span>pentographe_description<span class="w"> </span>pentographe_kinematics<span class="w"> </span>--symlink-install
+</pre></div>
+</div>
+<p>Charger l’environnement du workspace :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>install/setup.bash
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Adapter le chemin du dépôt Git à son emplacement sur la machine utilisée.</p>
+</div>
+</section>
+<section id="lancement-de-la-visualisation">
+<h3>3.2. Lancement de la visualisation<a class="headerlink" href="#lancement-de-la-visualisation" title="Lien vers cette rubrique"></a></h3>
+<p>Depuis le même terminal, lancer la visualisation :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>launch<span class="w"> </span>pentographe_description<span class="w"> </span>visualisation_rviz.launch.py
+</pre></div>
+</div>
+<p>Ce fichier launch démarre automatiquement :</p>
+<ul class="simple">
+<li><p>Le nœud de calcul du modèle géométrique inverse.</p></li>
+<li><p>Le nœud <code class="docutils literal notranslate"><span class="pre">joint_bridge</span></code> en mode RViz.</p></li>
+<li><p>Le nœud <code class="docutils literal notranslate"><span class="pre">robot_state_publisher</span></code>.</p></li>
+<li><p>L’interface RViz.</p></li>
+<li><p>L’interface RQT.</p></li>
+</ul>
+<p>La configuration RViz fournie dans <code class="docutils literal notranslate"><span class="pre">config/pentographe.rviz</span></code> est chargée
+automatiquement au lancement. Les réglages sont détaillés dans la partie 4.6.</p>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../_images/rviz_visualisation.png"><img alt="../_images/rviz_visualisation.png" src="../_images/rviz_visualisation.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Visualisation du pentographe dans RViz après le lancement.</span><a class="headerlink" href="#id2" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="commande-de-la-position-du-crayon-depuis-rqt">
+<h3>3.3. Commande de la position du crayon depuis RQT<a class="headerlink" href="#commande-de-la-position-du-crayon-depuis-rqt" title="Lien vers cette rubrique"></a></h3>
+<p>La position cible est transmise sur le topic <code class="docutils literal notranslate"><span class="pre">/pen_target</span></code> de type
+<code class="docutils literal notranslate"><span class="pre">geometry_msgs/msg/Point</span></code>. Les coordonnées sont exprimées en mètres dans
+le repère <code class="docutils literal notranslate"><span class="pre">repere_pen</span></code> défini dans l’URDF.</p>
+<p>Depuis l’interface RQT :</p>
+<ol class="arabic simple">
+<li><p>Sélectionner le topic <code class="docutils literal notranslate"><span class="pre">/pen_target</span></code> dans le plugin Message Publisher.</p></li>
+<li><p>Renseigner les coordonnées X et Y souhaitées.</p></li>
+<li><p>Laisser la coordonnée Z à zéro.</p></li>
+<li><p>Activer la publication du message.</p></li>
+</ol>
+<p>Par exemple :</p>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Pièce dans le modèle 3D</p></th>
-<th class="head"><p>Nom dans l’URDF</p></th>
+<tr class="row-odd"><th class="head"><p>Paramètre</p></th>
+<th class="head"><p>Valeur (m)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>x</p></td>
+<td><p>0.10</p></td>
+</tr>
+<tr class="row-odd"><td><p>y</p></td>
+<td><p>0.15</p></td>
+</tr>
+<tr class="row-even"><td><p>z</p></td>
+<td><p>0.00</p></td>
+</tr>
+</tbody>
+</table>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="../_images/rviz_commande_rqt.png"><img alt="../_images/rviz_commande_rqt.png" src="../_images/rviz_commande_rqt.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Commande de la position du crayon depuis RQT et visualisation dans RViz.</span><a class="headerlink" href="#id3" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="commande-de-la-position-du-crayon-depuis-un-terminal">
+<h3>3.4. Commande de la position du crayon depuis un terminal<a class="headerlink" href="#commande-de-la-position-du-crayon-depuis-un-terminal" title="Lien vers cette rubrique"></a></h3>
+<p>Ouvrir un nouveau terminal et exécuter :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/info_indus/info_indus_tutorial/ros2_ws
+<span class="nb">source</span><span class="w"> </span>/opt/ros/humble/setup.bash
+<span class="nb">source</span><span class="w"> </span>install/setup.bash
+ros2<span class="w"> </span>topic<span class="w"> </span>pub<span class="w"> </span>--once<span class="w"> </span>/pen_target<span class="w"> </span>geometry_msgs/msg/Point<span class="w"> </span><span class="s2">"{x: 0.10, y: 0.15, z: 0.0}"</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Si RQT publie déjà une position cible en continu, désactiver cette
+publication avant d’envoyer une commande depuis le terminal.</p>
+</div>
+</section>
+</section>
+<section id="mise-en-place-de-la-visualisation">
+<h2>4. Mise en place de la visualisation<a class="headerlink" href="#mise-en-place-de-la-visualisation" title="Lien vers cette rubrique"></a></h2>
+<p>Cette partie présente les étapes nécessaires pour comprendre, reproduire
+et modifier la solution développée.</p>
+<section id="organisation-des-fichiers">
+<h3>4.1. Organisation des fichiers<a class="headerlink" href="#organisation-des-fichiers" title="Lien vers cette rubrique"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ros2_ws/src/
+├── pentographe_description/
+│   ├── config/
+│   │   ├── pentographe.perspective
+│   │   └── pentographe.rviz
+│   ├── launch/
+│   │   └── visualisation_rviz.launch.py
+│   ├── meshes/
+│   │   ├── base.dae
+│   │   ├── link1.dae
+│   │   ├── link2.dae
+│   │   ├── link3.dae
+│   │   └── link4.dae
+│   ├── pentographe_description/
+│   │   └── joint_bridge.py
+│   ├── urdf/
+│   │   └── pentographe.urdf
+│   ├── setup.py
+│   └── package.xml
+└── pentographe_kinematics/
+    ├── config/
+    │   └── pentographe_creo.yaml
+    └── launch/
+        └── rviz_joint_state.launch.py
+</pre></div>
+</div>
+<p>Les modèles 3D et le nœud de conversion des angles sont communs aux
+solutions RViz et Gazebo.</p>
+</section>
+<section id="creation-du-modele-urdf">
+<h3>4.2. Création du modèle URDF<a class="headerlink" href="#creation-du-modele-urdf" title="Lien vers cette rubrique"></a></h3>
+<section id="recuperation-du-modele-cao">
+<h4>Récupération du modèle CAO<a class="headerlink" href="#recuperation-du-modele-cao" title="Lien vers cette rubrique"></a></h4>
+<p>Nous partons du modèle 3D au format STEP conçu et réalisé par M. Olivier PICCIN.</p>
+<figure class="align-center" id="id4">
+<img alt="../_images/pantograph_step_model.png" src="../_images/pantograph_step_model.png" />
+<figcaption>
+<p><span class="caption-text">Modèle 3D de l’assemblage.</span><a class="headerlink" href="#id4" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
+<p>L’assemblage comporte cinq pièces principales :</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pièce CAO</p></th>
+<th class="head"><p>Nom URDF</p></th>
 <th class="head"><p>Rôle</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>BATI_ASM</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
-<td><p>le bâti, qui porte les deux moteurs</p></td>
+<td><p>Bâti portant les deux moteurs</p></td>
 </tr>
 <tr class="row-odd"><td><p>LINK1_ASM</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">link1</span></code></p></td>
-<td><p>le bras gauche</p></td>
+<td><p>Bras gauche</p></td>
 </tr>
 <tr class="row-even"><td><p>LINK2_ASM</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">link2</span></code></p></td>
-<td><p>l’avant-bras gauche</p></td>
+<td><p>Avant-bras gauche</p></td>
 </tr>
 <tr class="row-odd"><td><p>LINK3_ASM</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">link3</span></code></p></td>
-<td><p>l’avant-bras droit</p></td>
+<td><p>Avant-bras droit</p></td>
 </tr>
 <tr class="row-even"><td><p>LINK4_ASM</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">link4</span></code></p></td>
-<td><p>le bras droit</p></td>
+<td><p>Bras droit</p></td>
 </tr>
 </tbody>
 </table>
 <p>Modèle complet : <a class="reference external" href="https://github.com/yguel/informatique_industrielle_avec_ROS2/raw/rolling/doc/sphinx/source/p00_5_bars_system_pencil_holder_with_rpi_and_dynamixel/resources/cad/maquette-5-barres_asm.stp">maquette-5-barres_asm.stp</a></p>
-<p>L’outil de travail, le crayon, doit aussi apparaître dans l’URDF. Son support est fixé
-sur l’avant-bras gauche (<code class="docutils literal notranslate"><span class="pre">link2</span></code>) : c’est donc par rapport à cette pièce que nous le positionnons.</p>
-<p>Un fichier URDF utilise des modèles 3D au format COLLADA (extension <code class="docutils literal notranslate"><span class="pre">.dae</span></code>).
-Il faut donc découper l’assemblage STEP en cinq pièces, puis convertir chacune en COLLADA.</p>
 </section>
 <section id="extraction-des-pieces-au-format-step">
-<h2>Extraction des pièces au format STEP<a class="headerlink" href="#extraction-des-pieces-au-format-step" title="Lien vers cette rubrique"></a></h2>
-<p>Les pièces peuvent être extraites de l’assemblage avec le logiciel FreeCAD :</p>
+<h4>Extraction des pièces au format STEP<a class="headerlink" href="#extraction-des-pieces-au-format-step" title="Lien vers cette rubrique"></a></h4>
+<p>Les pièces peuvent être extraites de l’assemblage avec FreeCAD.</p>
 <ol class="arabic simple">
 <li><p><a class="reference external" href="https://github.com/yguel/informatique_industrielle_avec_ROS2/raw/rolling/doc/sphinx/source/p00_5_bars_system_pencil_holder_with_rpi_and_dynamixel/resources/cad/base.stp">base.stp</a></p></li>
 <li><p><a class="reference external" href="https://github.com/yguel/informatique_industrielle_avec_ROS2/raw/rolling/doc/sphinx/source/p00_5_bars_system_pencil_holder_with_rpi_and_dynamixel/resources/cad/link1.stp">link1.stp</a></p></li>
@@ -160,8 +394,8 @@ Il faut donc découper l’assemblage STEP en cinq pièces, puis convertir chacu
 </ol>
 </section>
 <section id="conversion-des-pieces-au-format-collada">
-<h2>Conversion des pièces au format COLLADA<a class="headerlink" href="#conversion-des-pieces-au-format-collada" title="Lien vers cette rubrique"></a></h2>
-<p>La conversion en COLLADA peut également se faire avec FreeCAD :</p>
+<h4>Conversion des pièces au format COLLADA<a class="headerlink" href="#conversion-des-pieces-au-format-collada" title="Lien vers cette rubrique"></a></h4>
+<p>La conversion peut également être réalisée avec FreeCAD. Le format COLLADA est celui retenu pour notre URDF. Conserver les positions et orientations des pièces dans le repère CAO commun.</p>
 <ol class="arabic simple">
 <li><p><a class="reference external" href="https://github.com/yguel/informatique_industrielle_avec_ROS2/raw/rolling/doc/sphinx/source/p00_5_bars_system_pencil_holder_with_rpi_and_dynamixel/resources/cad/base.dae">base.dae</a></p></li>
 <li><p><a class="reference external" href="https://github.com/yguel/informatique_industrielle_avec_ROS2/raw/rolling/doc/sphinx/source/p00_5_bars_system_pencil_holder_with_rpi_and_dynamixel/resources/cad/link1.dae">link1.dae</a></p></li>
@@ -170,9 +404,1118 @@ Il faut donc découper l’assemblage STEP en cinq pièces, puis convertir chacu
 <li><p><a class="reference external" href="https://github.com/yguel/informatique_industrielle_avec_ROS2/raw/rolling/doc/sphinx/source/p00_5_bars_system_pencil_holder_with_rpi_and_dynamixel/resources/cad/link4.dae">link4.dae</a></p></li>
 </ol>
 </section>
-<section id="creation-du-fichier-urdf">
-<h2>Création du fichier URDF<a class="headerlink" href="#creation-du-fichier-urdf" title="Lien vers cette rubrique"></a></h2>
-<p>Dans le fichier URDF, chaque modèle 3D est référencé par une balise <code class="docutils literal notranslate"><span class="pre">&lt;mesh&gt;</span></code>.</p>
+<section id="creation-du-package">
+<h4>Création du package<a class="headerlink" href="#creation-du-package" title="Lien vers cette rubrique"></a></h4>
+<p>Si le package n’existe pas encore, le créer depuis le workspace :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/info_indus/info_indus_tutorial/ros2_ws/src
+<span class="nb">source</span><span class="w"> </span>/opt/ros/humble/setup.bash
+ros2<span class="w"> </span>pkg<span class="w"> </span>create<span class="w"> </span>--build-type<span class="w"> </span>ament_python<span class="w"> </span>pentographe_description
+<span class="nb">cd</span><span class="w"> </span>pentographe_description
+mkdir<span class="w"> </span>-p<span class="w"> </span>meshes<span class="w"> </span>urdf
+</pre></div>
+</div>
+<p>Copier les cinq fichiers COLLADA dans <code class="docutils literal notranslate"><span class="pre">meshes/</span></code> et créer le fichier
+<code class="docutils literal notranslate"><span class="pre">urdf/pentographe.urdf</span></code>. Si le dépôt contient déjà le package, ne pas le recréer.</p>
+</section>
+<section id="definition-des-reperes-et-releve-des-dimensions">
+<h4>Définition des repères et relevé des dimensions<a class="headerlink" href="#definition-des-reperes-et-releve-des-dimensions" title="Lien vers cette rubrique"></a></h4>
+<p>Le repère du bâti sert de référence. Le mécanisme évolue dans le plan XZ
+et les axes des articulations sont parallèles à Y. Les coordonnées relevées
+sur Creo dans le repère commun sont les suivantes :</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Point</p></th>
+<th class="head"><p>X (mm)</p></th>
+<th class="head"><p>Y (mm)</p></th>
+<th class="head"><p>Z (mm)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Moteur gauche (MG)</p></td>
+<td><p>-80</p></td>
+<td><p>80</p></td>
+<td><p>70</p></td>
+</tr>
+<tr class="row-odd"><td><p>Coude gauche (CG)</p></td>
+<td><p>-80</p></td>
+<td><p>80</p></td>
+<td><p>-10</p></td>
+</tr>
+<tr class="row-even"><td><p>Moteur droit (MD)</p></td>
+<td><p>58</p></td>
+<td><p>80</p></td>
+<td><p>70</p></td>
+</tr>
+<tr class="row-odd"><td><p>Coude droit (CD)</p></td>
+<td><p>90,2</p></td>
+<td><p>80</p></td>
+<td><p>-2,1</p></td>
+</tr>
+</tbody>
+</table>
+<p>Dans l’URDF, les translations sont exprimées en mètres et les rotations
+en radians.</p>
+</section>
+<section id="definition-des-corps-et-des-articulations">
+<h4>Définition des corps et des articulations<a class="headerlink" href="#definition-des-corps-et-des-articulations" title="Lien vers cette rubrique"></a></h4>
+<p>Chaque pièce est décrite par une balise <code class="docutils literal notranslate"><span class="pre">&lt;link&gt;</span></code>. La balise <code class="docutils literal notranslate"><span class="pre">&lt;mesh&gt;</span></code>
+référence le modèle 3D. Les meshes étant exprimés dans le repère CAO commun,
+il faut décaler leur origine visuelle pour la faire correspondre au repère
+local de chaque pièce. Par exemple, pour <code class="docutils literal notranslate"><span class="pre">link1</span></code>, on utilise l’opposé
+des coordonnées du moteur gauche.</p>
+<div class="literal-block-wrapper docutils container" id="id5">
+<div class="code-block-caption"><span class="caption-text">urdf/pentographe.urdf</span><a class="headerlink" href="#id5" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"link1"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;visual&gt;</span>
+<span class="w">    </span><span class="nt">&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0.080000 -0.080000 -0.070000"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"0 0 0"</span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;geometry&gt;</span>
+<span class="w">      </span><span class="nt">&lt;mesh</span><span class="w"> </span><span class="na">filename=</span><span class="s">"package://pentographe_description/meshes/link1.dae"</span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/geometry&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/visual&gt;</span>
+<span class="nt">&lt;/link&gt;</span>
+</pre></div>
+</div>
+</div>
+<p>Les liaisons pivot sont définies par des joints de type <code class="docutils literal notranslate"><span class="pre">revolute</span></code>.
+Leur origine est exprimée dans le repère du corps parent. Pour le coude
+gauche, par exemple, on calcule CG - MG, soit (0, 0, -80) mm.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Joint</p></th>
+<th class="head"><p>Parent</p></th>
+<th class="head"><p>Enfant</p></th>
+<th class="head"><p>Origine (m)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">joint_moteur_gauche</span></code></p></td>
+<td><p>base</p></td>
+<td><p>link1</p></td>
+<td><p>(-0.080, 0.080, 0.070)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">joint_coude_gauche</span></code></p></td>
+<td><p>link1</p></td>
+<td><p>link2</p></td>
+<td><p>(0, 0, -0.080)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">joint_moteur_droit</span></code></p></td>
+<td><p>base</p></td>
+<td><p>link4</p></td>
+<td><p>(0.058, 0.080, 0.070)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">joint_coude_droit</span></code></p></td>
+<td><p>link4</p></td>
+<td><p>link3</p></td>
+<td><p>(0.0322, 0, -0.0721)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="literal-block-wrapper docutils container" id="id6">
+<div class="code-block-caption"><span class="caption-text">urdf/pentographe.urdf</span><a class="headerlink" href="#id6" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"joint_coude_gauche"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;parent</span><span class="w"> </span><span class="na">link=</span><span class="s">"link1"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;child</span><span class="w"> </span><span class="na">link=</span><span class="s">"link2"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0 0 -0.080"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"0 0 0"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;axis</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0 1 0"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;limit</span><span class="w"> </span><span class="na">lower=</span><span class="s">"-3.14159"</span><span class="w"> </span><span class="na">upper=</span><span class="s">"3.14159"</span><span class="w"> </span><span class="na">effort=</span><span class="s">"1"</span><span class="w"> </span><span class="na">velocity=</span><span class="s">"1"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/joint&gt;</span>
+</pre></div>
+</div>
+</div>
+<p>Les limites indiquées sont des valeurs génériques du modèle et ne
+constituent pas une identification des limites réelles des moteurs.</p>
+</section>
+<section id="repere-de-commande-du-crayon">
+<h4>Repère de commande du crayon<a class="headerlink" href="#repere-de-commande-du-crayon" title="Lien vers cette rubrique"></a></h4>
+<p>Le repère <code class="docutils literal notranslate"><span class="pre">repere_pen</span></code> est un repère fixe de commande, et non le repère
+mobile du crayon. Il est placé au niveau du moteur gauche. La rotation
+de -90 degrés autour de X permet d’exprimer les consignes dans un plan XY,
+alors que le mécanisme CAO évolue dans le plan XZ.</p>
+<div class="literal-block-wrapper docutils container" id="id7">
+<div class="code-block-caption"><span class="caption-text">urdf/pentographe.urdf</span><a class="headerlink" href="#id7" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"repere_pen"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"fixation_repere_pen"</span><span class="w"> </span><span class="na">type=</span><span class="s">"fixed"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;parent</span><span class="w"> </span><span class="na">link=</span><span class="s">"base"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;child</span><span class="w"> </span><span class="na">link=</span><span class="s">"repere_pen"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"-0.080 0.080 0.070"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"-1.57079632679 0 0"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/joint&gt;</span>
+</pre></div>
+</div>
+</div>
+<p>Le support du crayon appartient à l’avant-bras gauche. Aucun corps mobile
+supplémentaire représentant le crayon n’est défini dans notre URDF.</p>
+</section>
+<section id="gestion-de-la-chaine-cinematique-fermee">
+<h4>Gestion de la chaîne cinématique fermée<a class="headerlink" href="#gestion-de-la-chaine-cinematique-fermee" title="Lien vers cette rubrique"></a></h4>
+<p>L’URDF impose une structure arborescente : chaque corps enfant possède
+un seul parent. La liaison de fermeture entre <code class="docutils literal notranslate"><span class="pre">link2</span></code> et <code class="docutils literal notranslate"><span class="pre">link3</span></code>
+n’est donc pas déclarée. Le modèle comporte deux chaînes ouvertes :</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>base
+├── link1
+│   └── link2
+├── link4
+│   └── link3
+└── repere_pen
+</pre></div>
+</div>
+<p>La fermeture visuelle est obtenue en calculant les quatre angles
+articulaires à partir du modèle géométrique inverse. Elle n’est pas
+imposée par une contrainte physique, contrairement au modèle SDF utilisé
+dans <a class="reference internal" href="p50s10_gazebo.html#simulation-gazebo"><span class="std std-ref">Simulation du pentographe dans Gazebo</span></a>.</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Fichier URDF complet</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="cp">&lt;?xml version='1.0' encoding='utf-8'?&gt;</span>
+<span class="linenos"> 2</span><span class="nt">&lt;robot</span><span class="w"> </span><span class="na">name=</span><span class="s">"pentographe"</span><span class="nt">&gt;</span>
+<span class="linenos"> 3</span><span class="w">  </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"base"</span><span class="nt">&gt;</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="nt">&lt;visual&gt;</span>
+<span class="linenos"> 5</span><span class="w">      </span><span class="nt">&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0.000000 0.000000 0.000000"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"0 0 0"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos"> 6</span><span class="w">      </span><span class="nt">&lt;geometry&gt;</span>
+<span class="linenos"> 7</span><span class="w">        </span><span class="nt">&lt;mesh</span><span class="w"> </span><span class="na">filename=</span><span class="s">"package://pentographe_description/meshes/base.dae"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos"> 8</span><span class="w">      </span><span class="nt">&lt;/geometry&gt;</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="nt">&lt;/visual&gt;</span>
+<span class="linenos">10</span><span class="w">  </span><span class="nt">&lt;/link&gt;</span>
+<span class="linenos">11</span><span class="w">  </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"link1"</span><span class="nt">&gt;</span>
+<span class="linenos">12</span><span class="w">    </span><span class="nt">&lt;visual&gt;</span>
+<span class="linenos">13</span><span class="w">      </span><span class="nt">&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0.080000 -0.080000 -0.070000"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"0 0 0"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">14</span><span class="w">      </span><span class="nt">&lt;geometry&gt;</span>
+<span class="linenos">15</span><span class="w">        </span><span class="nt">&lt;mesh</span><span class="w"> </span><span class="na">filename=</span><span class="s">"package://pentographe_description/meshes/link1.dae"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">16</span><span class="w">      </span><span class="nt">&lt;/geometry&gt;</span>
+<span class="linenos">17</span><span class="w">    </span><span class="nt">&lt;/visual&gt;</span>
+<span class="linenos">18</span><span class="w">  </span><span class="nt">&lt;/link&gt;</span>
+<span class="linenos">19</span><span class="w">  </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"link2"</span><span class="nt">&gt;</span>
+<span class="linenos">20</span><span class="w">    </span><span class="nt">&lt;visual&gt;</span>
+<span class="linenos">21</span><span class="w">      </span><span class="nt">&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0.080000 -0.080000 0.010000"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"0 0 0"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">22</span><span class="w">      </span><span class="nt">&lt;geometry&gt;</span>
+<span class="linenos">23</span><span class="w">        </span><span class="nt">&lt;mesh</span><span class="w"> </span><span class="na">filename=</span><span class="s">"package://pentographe_description/meshes/link2.dae"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">24</span><span class="w">      </span><span class="nt">&lt;/geometry&gt;</span>
+<span class="linenos">25</span><span class="w">    </span><span class="nt">&lt;/visual&gt;</span>
+<span class="linenos">26</span><span class="w">  </span><span class="nt">&lt;/link&gt;</span>
+<span class="linenos">27</span><span class="w">  </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"link4"</span><span class="nt">&gt;</span>
+<span class="linenos">28</span><span class="w">    </span><span class="nt">&lt;visual&gt;</span>
+<span class="linenos">29</span><span class="w">      </span><span class="nt">&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"-0.058000 -0.080000 -0.070000"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"0 0 0"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">30</span><span class="w">      </span><span class="nt">&lt;geometry&gt;</span>
+<span class="linenos">31</span><span class="w">        </span><span class="nt">&lt;mesh</span><span class="w"> </span><span class="na">filename=</span><span class="s">"package://pentographe_description/meshes/link4.dae"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">32</span><span class="w">      </span><span class="nt">&lt;/geometry&gt;</span>
+<span class="linenos">33</span><span class="w">    </span><span class="nt">&lt;/visual&gt;</span>
+<span class="linenos">34</span><span class="w">  </span><span class="nt">&lt;/link&gt;</span>
+<span class="linenos">35</span><span class="w">  </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"link3"</span><span class="nt">&gt;</span>
+<span class="linenos">36</span><span class="w">    </span><span class="nt">&lt;visual&gt;</span>
+<span class="linenos">37</span><span class="w">      </span><span class="nt">&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"-0.090200 -0.080000 0.002100"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"0 0 0"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">38</span><span class="w">      </span><span class="nt">&lt;geometry&gt;</span>
+<span class="linenos">39</span><span class="w">        </span><span class="nt">&lt;mesh</span><span class="w"> </span><span class="na">filename=</span><span class="s">"package://pentographe_description/meshes/link3.dae"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">40</span><span class="w">      </span><span class="nt">&lt;/geometry&gt;</span>
+<span class="linenos">41</span><span class="w">    </span><span class="nt">&lt;/visual&gt;</span>
+<span class="linenos">42</span><span class="w">  </span><span class="nt">&lt;/link&gt;</span>
+<span class="linenos">43</span><span class="w">  </span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"joint_moteur_gauche"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="linenos">44</span><span class="w">    </span><span class="nt">&lt;parent</span><span class="w"> </span><span class="na">link=</span><span class="s">"base"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">45</span><span class="w">    </span><span class="nt">&lt;child</span><span class="w"> </span><span class="na">link=</span><span class="s">"link1"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">46</span><span class="w">    </span><span class="nt">&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"-0.080000 0.080000 0.070000"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"0 0 0"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">47</span><span class="w">    </span><span class="nt">&lt;axis</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0 1 0"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">48</span><span class="w">    </span><span class="nt">&lt;limit</span><span class="w"> </span><span class="na">lower=</span><span class="s">"-3.14159"</span><span class="w"> </span><span class="na">upper=</span><span class="s">"3.14159"</span><span class="w"> </span><span class="na">effort=</span><span class="s">"1"</span><span class="w"> </span><span class="na">velocity=</span><span class="s">"1"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">49</span><span class="w">  </span><span class="nt">&lt;/joint&gt;</span>
+<span class="linenos">50</span><span class="w">  </span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"joint_coude_gauche"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="linenos">51</span><span class="w">    </span><span class="nt">&lt;parent</span><span class="w"> </span><span class="na">link=</span><span class="s">"link1"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">52</span><span class="w">    </span><span class="nt">&lt;child</span><span class="w"> </span><span class="na">link=</span><span class="s">"link2"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">53</span><span class="w">    </span><span class="nt">&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0.000000 0.000000 -0.080000"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"0 0 0"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">54</span><span class="w">    </span><span class="nt">&lt;axis</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0 1 0"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">55</span><span class="w">    </span><span class="nt">&lt;limit</span><span class="w"> </span><span class="na">lower=</span><span class="s">"-3.14159"</span><span class="w"> </span><span class="na">upper=</span><span class="s">"3.14159"</span><span class="w"> </span><span class="na">effort=</span><span class="s">"1"</span><span class="w"> </span><span class="na">velocity=</span><span class="s">"1"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">56</span><span class="w">  </span><span class="nt">&lt;/joint&gt;</span>
+<span class="linenos">57</span><span class="w">  </span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"joint_moteur_droit"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="linenos">58</span><span class="w">    </span><span class="nt">&lt;parent</span><span class="w"> </span><span class="na">link=</span><span class="s">"base"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">59</span><span class="w">    </span><span class="nt">&lt;child</span><span class="w"> </span><span class="na">link=</span><span class="s">"link4"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">60</span><span class="w">    </span><span class="nt">&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0.058000 0.080000 0.070000"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"0 0 0"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">61</span><span class="w">    </span><span class="nt">&lt;axis</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0 1 0"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">62</span><span class="w">    </span><span class="nt">&lt;limit</span><span class="w"> </span><span class="na">lower=</span><span class="s">"-3.14159"</span><span class="w"> </span><span class="na">upper=</span><span class="s">"3.14159"</span><span class="w"> </span><span class="na">effort=</span><span class="s">"1"</span><span class="w"> </span><span class="na">velocity=</span><span class="s">"1"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">63</span><span class="w">  </span><span class="nt">&lt;/joint&gt;</span>
+<span class="linenos">64</span><span class="w">  </span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"joint_coude_droit"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="linenos">65</span><span class="w">    </span><span class="nt">&lt;parent</span><span class="w"> </span><span class="na">link=</span><span class="s">"link4"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">66</span><span class="w">    </span><span class="nt">&lt;child</span><span class="w"> </span><span class="na">link=</span><span class="s">"link3"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">67</span><span class="w">    </span><span class="nt">&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0.032200 0.000000 -0.072100"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"0 0 0"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">68</span><span class="w">    </span><span class="nt">&lt;axis</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0 1 0"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">69</span><span class="w">    </span><span class="nt">&lt;limit</span><span class="w"> </span><span class="na">lower=</span><span class="s">"-3.14159"</span><span class="w"> </span><span class="na">upper=</span><span class="s">"3.14159"</span><span class="w"> </span><span class="na">effort=</span><span class="s">"1"</span><span class="w"> </span><span class="na">velocity=</span><span class="s">"1"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="linenos">70</span><span class="w">  </span><span class="nt">&lt;/joint&gt;</span>
+<span class="linenos">71</span><span class="w">  </span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"repere_pen"</span><span class="nt">/&gt;</span>
+<span class="linenos">72</span><span class="w">  </span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"fixation_repere_pen"</span><span class="w"> </span><span class="na">type=</span><span class="s">"fixed"</span><span class="nt">&gt;</span>
+<span class="linenos">73</span><span class="w">    </span><span class="nt">&lt;parent</span><span class="w"> </span><span class="na">link=</span><span class="s">"base"</span><span class="nt">/&gt;</span>
+<span class="linenos">74</span><span class="w">    </span><span class="nt">&lt;child</span><span class="w"> </span><span class="na">link=</span><span class="s">"repere_pen"</span><span class="nt">/&gt;</span>
+<span class="linenos">75</span><span class="w">    </span><span class="nt">&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"-0.080 0.080 0.070"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"-1.57079632679 0 0"</span><span class="nt">/&gt;</span>
+<span class="linenos">76</span><span class="w">  </span><span class="nt">&lt;/joint&gt;</span>
+<span class="linenos">77</span><span class="nt">&lt;/robot&gt;</span>
+</pre></div>
+</div>
+</div>
+</details></section>
+</section>
+<section id="configuration-geometrique">
+<h3>4.3. Configuration géométrique<a class="headerlink" href="#configuration-geometrique" title="Lien vers cette rubrique"></a></h3>
+<p>Le modèle géométrique inverse développé dans le package
+<code class="docutils literal notranslate"><span class="pre">pentographe_kinematics</span></code> est réutilisé sans modifier son fonctionnement.
+Voir la <a class="reference internal" href="p50s04_kinematics.html"><span class="doc">documentation de la cinématique</span></a>.</p>
+<p>Les dimensions utilisées doivent correspondre à celles du modèle Creo
+et non nécessairement à celles du mécanisme réel.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Paramètre</p></th>
+<th class="head"><p>Valeur (mm)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>l0</p></td>
+<td><p>138</p></td>
+</tr>
+<tr class="row-odd"><td><p>l1</p></td>
+<td><p>80</p></td>
+</tr>
+<tr class="row-even"><td><p>l2</p></td>
+<td><p>157</p></td>
+</tr>
+<tr class="row-odd"><td><p>l3</p></td>
+<td><p>147</p></td>
+</tr>
+<tr class="row-even"><td><p>l4</p></td>
+<td><p>79</p></td>
+</tr>
+<tr class="row-odd"><td><p>e_par</p></td>
+<td><p>-16</p></td>
+</tr>
+<tr class="row-even"><td><p>e_perp</p></td>
+<td><p>26</p></td>
+</tr>
+</tbody>
+</table>
+<p>Le fichier <code class="docutils literal notranslate"><span class="pre">pentographe_creo.yaml</span></code> contient ces paramètres. Ils sont
+chargés par le fichier <code class="docutils literal notranslate"><span class="pre">rviz_joint_state.launch.py</span></code> du package de cinématique,
+également utilisé pour Gazebo.</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Configuration géométrique du modèle Creo</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1"># Dimensions du modèle Creo (celles des meshes de l'URDF), pour la simulation RViz.</span>
+<span class="linenos"> 2</span><span class="c1"># Alignées sur le fichier kinematics_cao.yaml du package pentographe_description.</span>
+<span class="linenos"> 3</span><span class="c1">#</span>
+<span class="linenos"> 4</span><span class="c1">#   ros2 launch pentographe_kinematics rviz_joint_state.launch.py</span>
+<span class="linenos"> 5</span>
+<span class="linenos"> 6</span><span class="nt">pentographe_rviz_joint_state</span><span class="p">:</span>
+<span class="linenos"> 7</span><span class="w">  </span><span class="nt">ros__parameters</span><span class="p">:</span>
+<span class="linenos"> 8</span><span class="w">    </span><span class="nt">l0</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">138.0</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="nt">l1</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80.0</span>
+<span class="linenos">10</span><span class="w">    </span><span class="nt">l2</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">157.0</span>
+<span class="linenos">11</span><span class="w">    </span><span class="nt">l3</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">147.0</span>
+<span class="linenos">12</span><span class="w">    </span><span class="nt">l4</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">79.0</span>
+<span class="linenos">13</span><span class="w">    </span><span class="nt">e_par</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">-16.0</span>
+<span class="linenos">14</span><span class="w">    </span><span class="nt">e_perp</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">26.0</span>
+</pre></div>
+</div>
+</div>
+</details></section>
+<section id="creation-du-noeud-joint-bridge">
+<h3>4.4. Création du nœud joint_bridge<a class="headerlink" href="#creation-du-noeud-joint-bridge" title="Lien vers cette rubrique"></a></h3>
+<section id="principe-de-la-conversion">
+<h4>Principe de la conversion<a class="headerlink" href="#principe-de-la-conversion" title="Lien vers cette rubrique"></a></h4>
+<p>Le modèle géométrique inverse fournit les orientations absolues des bras
+sur <code class="docutils literal notranslate"><span class="pre">/pantograph_angles</span></code>. L’URDF attend des rotations relatives à la
+configuration initiale, autour des axes des articulations.</p>
+<p>Le nœud <code class="docutils literal notranslate"><span class="pre">joint_bridge.py</span></code> assure cette conversion. Son paramètre <code class="docutils literal notranslate"><span class="pre">mode</span></code>
+permet de sélectionner la destination des angles calculés.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mode</p></th>
+<th class="head"><p>Informations publiées</p></th>
+<th class="head"><p>Destination</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rviz</span></code></p></td>
+<td><p>Quatre angles articulaires.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/joint_states</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gazebo</span></code></p></td>
+<td><p>Deux angles moteurs.</p></td>
+<td><p>Topics de commande des moteurs.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="coordonnees-et-conventions-des-reperes">
+<h4>Coordonnées et conventions des repères<a class="headerlink" href="#coordonnees-et-conventions-des-reperes" title="Lien vers cette rubrique"></a></h4>
+<p>Les coordonnées suivantes sont relevées dans le plan XZ du modèle Creo :</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Point</p></th>
+<th class="head"><p>X (mm)</p></th>
+<th class="head"><p>Z (mm)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>MG : moteur gauche</p></td>
+<td><p>-80</p></td>
+<td><p>70</p></td>
+</tr>
+<tr class="row-odd"><td><p>MD : moteur droit</p></td>
+<td><p>58</p></td>
+<td><p>70</p></td>
+</tr>
+<tr class="row-even"><td><p>CG : coude gauche</p></td>
+<td><p>-80</p></td>
+<td><p>-10</p></td>
+</tr>
+<tr class="row-odd"><td><p>CD : coude droit</p></td>
+<td><p>90.2</p></td>
+<td><p>-2.1</p></td>
+</tr>
+<tr class="row-even"><td><p>P : fermeture</p></td>
+<td><p>19.834</p></td>
+<td><p>-131.7</p></td>
+</tr>
+</tbody>
+</table>
+<p>Le repère de commande utilise X et Y, avec Y orienté suivant -Z du modèle
+Creo. Une orientation mathématique <span class="math notranslate nohighlight">\(\theta\)</span> correspond donc à une
+orientation <span class="math notranslate nohighlight">\(-\theta\)</span> dans le plan XZ.</p>
+<p>Les articulations URDF tournent autour de l’axe +Y du modèle. Une rotation
+positive diminue l’orientation mesurée dans le plan XZ.</p>
+</section>
+<section id="publication-des-angles">
+<h4>Publication des angles<a class="headerlink" href="#publication-des-angles" title="Lien vers cette rubrique"></a></h4>
+<p>En mode RViz, le nœud publie un message <code class="docutils literal notranslate"><span class="pre">JointState</span></code> contenant les quatre
+angles dans l’ordre suivant :</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Nom de l’articulation URDF</p></th>
+<th class="head"><p>Position</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">joint_moteur_gauche</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(q_G\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">joint_coude_gauche</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(q_{CG}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">joint_moteur_droit</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(q_D\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">joint_coude_droit</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(q_{CD}\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<p>Les noms doivent correspondre exactement à ceux du fichier URDF.
+Le message est horodaté et publié sur <code class="docutils literal notranslate"><span class="pre">/joint_states</span></code>.</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Code source complet du nœud joint_bridge</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="linenos">  2</span>
+<span class="linenos">  3</span><span class="kn">import</span><span class="w"> </span><span class="nn">rclpy</span>
+<span class="linenos">  4</span><span class="kn">from</span><span class="w"> </span><span class="nn">rclpy.node</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
+<span class="linenos">  5</span><span class="kn">from</span><span class="w"> </span><span class="nn">sensor_msgs.msg</span><span class="w"> </span><span class="kn">import</span> <span class="n">JointState</span>
+<span class="linenos">  6</span><span class="kn">from</span><span class="w"> </span><span class="nn">std_msgs.msg</span><span class="w"> </span><span class="kn">import</span> <span class="n">Float64</span>
+<span class="linenos">  7</span>
+<span class="linenos">  8</span>
+<span class="linenos">  9</span><span class="k">class</span><span class="w"> </span><span class="nc">JointBridge</span><span class="p">(</span><span class="n">Node</span><span class="p">):</span>
+<span class="linenos"> 10</span>
+<span class="linenos"> 11</span>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos"> 12</span>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="s1">'joint_bridge'</span><span class="p">)</span>
+<span class="linenos"> 13</span>
+<span class="linenos"> 14</span>        <span class="c1"># Mode de fonctionnement : rviz ou gazebo</span>
+<span class="linenos"> 15</span>        <span class="bp">self</span><span class="o">.</span><span class="n">declare_parameter</span><span class="p">(</span><span class="s1">'mode'</span><span class="p">,</span> <span class="s1">'rviz'</span><span class="p">)</span>
+<span class="linenos"> 16</span>        <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_parameter</span><span class="p">(</span><span class="s1">'mode'</span><span class="p">)</span><span class="o">.</span><span class="n">value</span>
+<span class="linenos"> 17</span>
+<span class="linenos"> 18</span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'rviz'</span><span class="p">,</span> <span class="s1">'gazebo'</span><span class="p">):</span>
+<span class="linenos"> 19</span>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Mode inconnu : </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+<span class="linenos"> 20</span>
+<span class="linenos"> 21</span>        <span class="c1"># Coordonnees des articulations issues de Creo (mm)</span>
+<span class="linenos"> 22</span>        <span class="bp">self</span><span class="o">.</span><span class="n">MG</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="mf">80.0</span><span class="p">,</span> <span class="mf">70.0</span><span class="p">)</span>
+<span class="linenos"> 23</span>        <span class="bp">self</span><span class="o">.</span><span class="n">MD</span> <span class="o">=</span> <span class="p">(</span><span class="mf">58.0</span><span class="p">,</span> <span class="mf">70.0</span><span class="p">)</span>
+<span class="linenos"> 24</span>
+<span class="linenos"> 25</span>        <span class="bp">self</span><span class="o">.</span><span class="n">CG</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="mf">80.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">10.0</span><span class="p">)</span>
+<span class="linenos"> 26</span>        <span class="bp">self</span><span class="o">.</span><span class="n">CD</span> <span class="o">=</span> <span class="p">(</span><span class="mf">90.2</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.1</span><span class="p">)</span>
+<span class="linenos"> 27</span>
+<span class="linenos"> 28</span>        <span class="bp">self</span><span class="o">.</span><span class="n">P</span> <span class="o">=</span> <span class="p">(</span><span class="mf">19.834</span><span class="p">,</span> <span class="o">-</span><span class="mf">131.7</span><span class="p">)</span>
+<span class="linenos"> 29</span>
+<span class="linenos"> 30</span>        <span class="c1"># Orientations initiales des bras</span>
+<span class="linenos"> 31</span>        <span class="bp">self</span><span class="o">.</span><span class="n">alpha1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">MG</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">CG</span><span class="p">)</span>
+<span class="linenos"> 32</span>        <span class="bp">self</span><span class="o">.</span><span class="n">alpha2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">CG</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">P</span><span class="p">)</span>
+<span class="linenos"> 33</span>        <span class="bp">self</span><span class="o">.</span><span class="n">alpha3</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">CD</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">P</span><span class="p">)</span>
+<span class="linenos"> 34</span>        <span class="bp">self</span><span class="o">.</span><span class="n">alpha4</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">MD</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">CD</span><span class="p">)</span>
+<span class="linenos"> 35</span>
+<span class="linenos"> 36</span>        <span class="c1"># Reception des angles absolus</span>
+<span class="linenos"> 37</span>        <span class="bp">self</span><span class="o">.</span><span class="n">subscription</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_subscription</span><span class="p">(</span>
+<span class="linenos"> 38</span>            <span class="n">JointState</span><span class="p">,</span>
+<span class="linenos"> 39</span>            <span class="s1">'/pantograph_angles'</span><span class="p">,</span>
+<span class="linenos"> 40</span>            <span class="bp">self</span><span class="o">.</span><span class="n">callback</span><span class="p">,</span>
+<span class="linenos"> 41</span>            <span class="mi">10</span>
+<span class="linenos"> 42</span>        <span class="p">)</span>
+<span class="linenos"> 43</span>
+<span class="linenos"> 44</span>        <span class="c1"># Publishers selon le mode de simulation</span>
+<span class="linenos"> 45</span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s1">'rviz'</span><span class="p">:</span>
+<span class="linenos"> 46</span>
+<span class="linenos"> 47</span>            <span class="bp">self</span><span class="o">.</span><span class="n">publisher</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_publisher</span><span class="p">(</span>
+<span class="linenos"> 48</span>                <span class="n">JointState</span><span class="p">,</span>
+<span class="linenos"> 49</span>                <span class="s1">'/joint_states'</span><span class="p">,</span>
+<span class="linenos"> 50</span>                <span class="mi">10</span>
+<span class="linenos"> 51</span>            <span class="p">)</span>
+<span class="linenos"> 52</span>
+<span class="linenos"> 53</span>        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s1">'gazebo'</span><span class="p">:</span>
+<span class="linenos"> 54</span>
+<span class="linenos"> 55</span>            <span class="bp">self</span><span class="o">.</span><span class="n">pub_gauche</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_publisher</span><span class="p">(</span>
+<span class="linenos"> 56</span>                <span class="n">Float64</span><span class="p">,</span>
+<span class="linenos"> 57</span>                <span class="s1">'/pentographe/moteur_gauche/cmd_pos'</span><span class="p">,</span>
+<span class="linenos"> 58</span>                <span class="mi">10</span>
+<span class="linenos"> 59</span>            <span class="p">)</span>
+<span class="linenos"> 60</span>
+<span class="linenos"> 61</span>            <span class="bp">self</span><span class="o">.</span><span class="n">pub_droit</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_publisher</span><span class="p">(</span>
+<span class="linenos"> 62</span>                <span class="n">Float64</span><span class="p">,</span>
+<span class="linenos"> 63</span>                <span class="s1">'/pentographe/moteur_droit/cmd_pos'</span><span class="p">,</span>
+<span class="linenos"> 64</span>                <span class="mi">10</span>
+<span class="linenos"> 65</span>            <span class="p">)</span>
+<span class="linenos"> 66</span>
+<span class="linenos"> 67</span>        <span class="bp">self</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+<span class="linenos"> 68</span>            <span class="sa">f</span><span class="s1">'Joint Bridge demarre en mode </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="si">}</span><span class="s1">'</span>
+<span class="linenos"> 69</span>        <span class="p">)</span>
+<span class="linenos"> 70</span>
+<span class="linenos"> 71</span>    <span class="nd">@staticmethod</span>
+<span class="linenos"> 72</span>    <span class="k">def</span><span class="w"> </span><span class="nf">orientation</span><span class="p">(</span><span class="n">point_a</span><span class="p">,</span> <span class="n">point_b</span><span class="p">):</span>
+<span class="linenos"> 73</span><span class="w">        </span><span class="sd">"""Calcule l'orientation d'un segment."""</span>
+<span class="linenos"> 74</span>        <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">atan2</span><span class="p">(</span>
+<span class="linenos"> 75</span>            <span class="n">point_b</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">point_a</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+<span class="linenos"> 76</span>            <span class="n">point_b</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">point_a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="linenos"> 77</span>        <span class="p">)</span>
+<span class="linenos"> 78</span>
+<span class="linenos"> 79</span>    <span class="nd">@staticmethod</span>
+<span class="linenos"> 80</span>    <span class="k">def</span><span class="w"> </span><span class="nf">normaliser</span><span class="p">(</span><span class="n">angle</span><span class="p">):</span>
+<span class="linenos"> 81</span><span class="w">        </span><span class="sd">"""Ramene un angle entre -pi et pi."""</span>
+<span class="linenos"> 82</span>        <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">atan2</span><span class="p">(</span>
+<span class="linenos"> 83</span>            <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">),</span>
+<span class="linenos"> 84</span>            <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
+<span class="linenos"> 85</span>        <span class="p">)</span>
+<span class="linenos"> 86</span>
+<span class="linenos"> 87</span>    <span class="k">def</span><span class="w"> </span><span class="nf">convertir_angles</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">angles</span><span class="p">):</span>
+<span class="linenos"> 88</span><span class="w">        </span><span class="sd">"""Convertit les angles absolus en angles articulaires."""</span>
+<span class="linenos"> 89</span>
+<span class="linenos"> 90</span>        <span class="c1"># Passage du repere mathematique au repere Creo</span>
+<span class="linenos"> 91</span>        <span class="n">theta1</span> <span class="o">=</span> <span class="o">-</span><span class="n">angles</span><span class="p">[</span><span class="s1">'theta1'</span><span class="p">]</span>
+<span class="linenos"> 92</span>        <span class="n">theta2</span> <span class="o">=</span> <span class="o">-</span><span class="n">angles</span><span class="p">[</span><span class="s1">'theta2'</span><span class="p">]</span>
+<span class="linenos"> 93</span>        <span class="n">theta3</span> <span class="o">=</span> <span class="o">-</span><span class="n">angles</span><span class="p">[</span><span class="s1">'theta3'</span><span class="p">]</span>
+<span class="linenos"> 94</span>        <span class="n">theta4</span> <span class="o">=</span> <span class="o">-</span><span class="n">angles</span><span class="p">[</span><span class="s1">'theta4'</span><span class="p">]</span>
+<span class="linenos"> 95</span>
+<span class="linenos"> 96</span>        <span class="c1"># Angles relatifs des moteurs</span>
+<span class="linenos"> 97</span>        <span class="n">moteur_gauche</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">normaliser</span><span class="p">(</span>
+<span class="linenos"> 98</span>            <span class="bp">self</span><span class="o">.</span><span class="n">alpha1</span> <span class="o">-</span> <span class="n">theta1</span>
+<span class="linenos"> 99</span>        <span class="p">)</span>
+<span class="linenos">100</span>
+<span class="linenos">101</span>        <span class="n">moteur_droit</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">normaliser</span><span class="p">(</span>
+<span class="linenos">102</span>            <span class="bp">self</span><span class="o">.</span><span class="n">alpha4</span> <span class="o">-</span> <span class="n">theta4</span>
+<span class="linenos">103</span>        <span class="p">)</span>
+<span class="linenos">104</span>
+<span class="linenos">105</span>        <span class="c1"># Angles relatifs des coudes</span>
+<span class="linenos">106</span>        <span class="n">coude_gauche</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">normaliser</span><span class="p">(</span>
+<span class="linenos">107</span>            <span class="bp">self</span><span class="o">.</span><span class="n">alpha2</span> <span class="o">-</span> <span class="n">theta2</span> <span class="o">-</span> <span class="n">moteur_gauche</span>
+<span class="linenos">108</span>        <span class="p">)</span>
+<span class="linenos">109</span>
+<span class="linenos">110</span>        <span class="n">coude_droit</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">normaliser</span><span class="p">(</span>
+<span class="linenos">111</span>            <span class="bp">self</span><span class="o">.</span><span class="n">alpha3</span> <span class="o">-</span> <span class="n">theta3</span> <span class="o">-</span> <span class="n">moteur_droit</span>
+<span class="linenos">112</span>        <span class="p">)</span>
+<span class="linenos">113</span>
+<span class="linenos">114</span>        <span class="k">return</span> <span class="p">(</span>
+<span class="linenos">115</span>            <span class="n">moteur_gauche</span><span class="p">,</span>
+<span class="linenos">116</span>            <span class="n">coude_gauche</span><span class="p">,</span>
+<span class="linenos">117</span>            <span class="n">moteur_droit</span><span class="p">,</span>
+<span class="linenos">118</span>            <span class="n">coude_droit</span>
+<span class="linenos">119</span>        <span class="p">)</span>
+<span class="linenos">120</span>
+<span class="linenos">121</span>    <span class="k">def</span><span class="w"> </span><span class="nf">callback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">msg</span><span class="p">):</span>
+<span class="linenos">122</span>
+<span class="linenos">123</span>        <span class="n">angles</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">msg</span><span class="o">.</span><span class="n">position</span><span class="p">))</span>
+<span class="linenos">124</span>
+<span class="linenos">125</span>        <span class="n">noms_requis</span> <span class="o">=</span> <span class="p">[</span>
+<span class="linenos">126</span>            <span class="s1">'theta1'</span><span class="p">,</span>
+<span class="linenos">127</span>            <span class="s1">'theta2'</span><span class="p">,</span>
+<span class="linenos">128</span>            <span class="s1">'theta3'</span><span class="p">,</span>
+<span class="linenos">129</span>            <span class="s1">'theta4'</span>
+<span class="linenos">130</span>        <span class="p">]</span>
+<span class="linenos">131</span>
+<span class="linenos">132</span>        <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">nom</span> <span class="ow">in</span> <span class="n">angles</span> <span class="k">for</span> <span class="n">nom</span> <span class="ow">in</span> <span class="n">noms_requis</span><span class="p">):</span>
+<span class="linenos">133</span>            <span class="k">return</span>
+<span class="linenos">134</span>
+<span class="linenos">135</span>        <span class="n">positions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">convertir_angles</span><span class="p">(</span><span class="n">angles</span><span class="p">)</span>
+<span class="linenos">136</span>
+<span class="linenos">137</span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s1">'rviz'</span><span class="p">:</span>
+<span class="linenos">138</span>            <span class="bp">self</span><span class="o">.</span><span class="n">publier_rviz</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span>
+<span class="linenos">139</span>
+<span class="linenos">140</span>        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s1">'gazebo'</span><span class="p">:</span>
+<span class="linenos">141</span>            <span class="bp">self</span><span class="o">.</span><span class="n">publier_gazebo</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span>
+<span class="linenos">142</span>
+<span class="linenos">143</span>    <span class="k">def</span><span class="w"> </span><span class="nf">publier_rviz</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">positions</span><span class="p">):</span>
+<span class="linenos">144</span><span class="w">        </span><span class="sd">"""Publie les quatre angles pour RViz."""</span>
+<span class="linenos">145</span>
+<span class="linenos">146</span>        <span class="n">msg</span> <span class="o">=</span> <span class="n">JointState</span><span class="p">()</span>
+<span class="linenos">147</span>
+<span class="linenos">148</span>        <span class="n">msg</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">stamp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_clock</span><span class="p">()</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">to_msg</span><span class="p">()</span>
+<span class="linenos">149</span>
+<span class="linenos">150</span>        <span class="n">msg</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="p">[</span>
+<span class="linenos">151</span>            <span class="s1">'joint_moteur_gauche'</span><span class="p">,</span>
+<span class="linenos">152</span>            <span class="s1">'joint_coude_gauche'</span><span class="p">,</span>
+<span class="linenos">153</span>            <span class="s1">'joint_moteur_droit'</span><span class="p">,</span>
+<span class="linenos">154</span>            <span class="s1">'joint_coude_droit'</span>
+<span class="linenos">155</span>        <span class="p">]</span>
+<span class="linenos">156</span>
+<span class="linenos">157</span>        <span class="n">msg</span><span class="o">.</span><span class="n">position</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span>
+<span class="linenos">158</span>
+<span class="linenos">159</span>        <span class="bp">self</span><span class="o">.</span><span class="n">publisher</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+<span class="linenos">160</span>
+<span class="linenos">161</span>    <span class="k">def</span><span class="w"> </span><span class="nf">publier_gazebo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">positions</span><span class="p">):</span>
+<span class="linenos">162</span><span class="w">        </span><span class="sd">"""Publie uniquement les angles des moteurs."""</span>
+<span class="linenos">163</span>
+<span class="linenos">164</span>        <span class="n">moteur_gauche</span> <span class="o">=</span> <span class="n">positions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="linenos">165</span>        <span class="n">moteur_droit</span> <span class="o">=</span> <span class="n">positions</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+<span class="linenos">166</span>
+<span class="linenos">167</span>        <span class="n">msg_gauche</span> <span class="o">=</span> <span class="n">Float64</span><span class="p">()</span>
+<span class="linenos">168</span>        <span class="n">msg_gauche</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">moteur_gauche</span>
+<span class="linenos">169</span>
+<span class="linenos">170</span>        <span class="n">msg_droit</span> <span class="o">=</span> <span class="n">Float64</span><span class="p">()</span>
+<span class="linenos">171</span>        <span class="n">msg_droit</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">moteur_droit</span>
+<span class="linenos">172</span>
+<span class="linenos">173</span>        <span class="bp">self</span><span class="o">.</span><span class="n">pub_gauche</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="n">msg_gauche</span><span class="p">)</span>
+<span class="linenos">174</span>        <span class="bp">self</span><span class="o">.</span><span class="n">pub_droit</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="n">msg_droit</span><span class="p">)</span>
+<span class="linenos">175</span>
+<span class="linenos">176</span>
+<span class="linenos">177</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">args</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="linenos">178</span>
+<span class="linenos">179</span>    <span class="n">rclpy</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">args</span><span class="o">=</span><span class="n">args</span><span class="p">)</span>
+<span class="linenos">180</span>
+<span class="linenos">181</span>    <span class="n">node</span> <span class="o">=</span> <span class="n">JointBridge</span><span class="p">()</span>
+<span class="linenos">182</span>
+<span class="linenos">183</span>    <span class="k">try</span><span class="p">:</span>
+<span class="linenos">184</span>        <span class="n">rclpy</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+<span class="linenos">185</span>
+<span class="linenos">186</span>    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+<span class="linenos">187</span>        <span class="k">pass</span>
+<span class="linenos">188</span>
+<span class="linenos">189</span>    <span class="k">finally</span><span class="p">:</span>
+<span class="linenos">190</span>        <span class="n">node</span><span class="o">.</span><span class="n">destroy_node</span><span class="p">()</span>
+<span class="linenos">191</span>        <span class="n">rclpy</span><span class="o">.</span><span class="n">shutdown</span><span class="p">()</span>
+<span class="linenos">192</span>
+<span class="linenos">193</span>
+<span class="linenos">194</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+<span class="linenos">195</span>    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</details></section>
+</section>
+<section id="utilisation-de-robot-state-publisher">
+<h3>4.5. Utilisation de robot_state_publisher<a class="headerlink" href="#utilisation-de-robot-state-publisher" title="Lien vers cette rubrique"></a></h3>
+<p>Le nœud <code class="docutils literal notranslate"><span class="pre">robot_state_publisher</span></code> reçoit la description URDF par le paramètre
+<code class="docutils literal notranslate"><span class="pre">robot_description</span></code> et les angles articulaires sur <code class="docutils literal notranslate"><span class="pre">/joint_states</span></code>.
+Il calcule les positions et orientations des différents repères du robot
+à partir de ces informations.
+La description URDF est également publiée sur <code class="docutils literal notranslate"><span class="pre">/robot_description</span></code>.</p>
+<p>Dans le fichier launch, la description est lue depuis le fichier
+<code class="docutils literal notranslate"><span class="pre">urdf/pentographe.urdf</span></code> installé dans le répertoire partagé du package,
+puis transmise au nœud. Aucun nœud supplémentaire de publication manuelle
+des angles n’est nécessaire.</p>
+</section>
+<section id="configuration-de-rviz">
+<h3>4.6. Configuration de RViz<a class="headerlink" href="#configuration-de-rviz" title="Lien vers cette rubrique"></a></h3>
+<p>La configuration de RViz est enregistrée dans le fichier
+<code class="docutils literal notranslate"><span class="pre">config/pentographe.rviz</span></code> du package <code class="docutils literal notranslate"><span class="pre">pentographe_description</span></code>.
+Elle est chargée automatiquement par le fichier launch.</p>
+<section id="reglages-de-l-affichage">
+<h4>Réglages de l’affichage<a class="headerlink" href="#reglages-de-l-affichage" title="Lien vers cette rubrique"></a></h4>
+<p>Les paramètres suivants permettent de reproduire la configuration utilisée :</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Paramètre</p></th>
+<th class="head"><p>Valeur</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Global Options / Fixed Frame</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">repere_pen</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Grid / Reference Frame</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Grid / Plane</p></td>
+<td><p>XZ</p></td>
+</tr>
+<tr class="row-odd"><td><p>Grid / Cell Size</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-even"><td><p>Grid / Plane Cell Count</p></td>
+<td><p>10</p></td>
+</tr>
+<tr class="row-odd"><td><p>Grid / Alpha</p></td>
+<td><p>0.5</p></td>
+</tr>
+<tr class="row-even"><td><p>RobotModel / Description Source</p></td>
+<td><p>Topic</p></td>
+</tr>
+<tr class="row-odd"><td><p>RobotModel / Description Topic</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/robot_description</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Axes / Reference Frame</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">repere_pen</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Axes / Length</p></td>
+<td><p>0.05</p></td>
+</tr>
+<tr class="row-even"><td><p>Axes / Radius</p></td>
+<td><p>0.001</p></td>
+</tr>
+</tbody>
+</table>
+<p>Le repère global est <code class="docutils literal notranslate"><span class="pre">repere_pen</span></code>, tandis que la grille reste définie
+dans le plan XZ du repère <code class="docutils literal notranslate"><span class="pre">base</span></code>. Si RobotModel ou Axes ne sont pas
+présents, les ajouter avec le bouton Add.</p>
+</section>
+<section id="reglages-de-la-camera">
+<h4>Réglages de la caméra<a class="headerlink" href="#reglages-de-la-camera" title="Lien vers cette rubrique"></a></h4>
+<p>Dans le panneau Views, les paramètres de la vue enregistrée sont :</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Paramètre</p></th>
+<th class="head"><p>Valeur</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Type</p></td>
+<td><p>Orbit</p></td>
+</tr>
+<tr class="row-odd"><td><p>Target Frame</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">repere_pen</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Distance</p></td>
+<td><p>1.11835</p></td>
+</tr>
+<tr class="row-odd"><td><p>Yaw</p></td>
+<td><p>4.7224</p></td>
+</tr>
+<tr class="row-even"><td><p>Pitch</p></td>
+<td><p>0.434797</p></td>
+</tr>
+<tr class="row-odd"><td><p>Focal Point X</p></td>
+<td><p>0.125877</p></td>
+</tr>
+<tr class="row-even"><td><p>Focal Point Y</p></td>
+<td><p>0.232702</p></td>
+</tr>
+<tr class="row-odd"><td><p>Focal Point Z</p></td>
+<td><p>-0.0120382</p></td>
+</tr>
+<tr class="row-even"><td><p>Near Clip Distance</p></td>
+<td><p>0.01</p></td>
+</tr>
+<tr class="row-odd"><td><p>Invert Z Axis</p></td>
+<td><p>Désactivé</p></td>
+</tr>
+</tbody>
+</table>
+<p>Les angles de la caméra sont exprimés en radians et les distances en mètres.</p>
+</section>
+<section id="sauvegarde-de-la-configuration">
+<h4>Sauvegarde de la configuration<a class="headerlink" href="#sauvegarde-de-la-configuration" title="Lien vers cette rubrique"></a></h4>
+<p>Pour modifier la vue par défaut, ajuster les réglages dans RViz puis utiliser
+File &gt; Save Config As. Enregistrer le fichier sous <code class="docutils literal notranslate"><span class="pre">config/pentographe.rviz</span></code>
+dans le package source <code class="docutils literal notranslate"><span class="pre">pentographe_description</span></code>.</p>
+<p>Après la sauvegarde, recompiler le package en suivant la partie 3.1 afin
+que la configuration soit disponible dans le répertoire installé.
+Relancer ensuite la visualisation.</p>
+</section>
+</section>
+<section id="configuration-de-rqt">
+<h3>4.7. Configuration de RQT<a class="headerlink" href="#configuration-de-rqt" title="Lien vers cette rubrique"></a></h3>
+<p>RQT permet de publier les coordonnées du crayon sans écrire de commande
+ROS 2 dans un terminal.</p>
+<p>Pour recréer l’interface :</p>
+<ol class="arabic simple">
+<li><p>Ouvrir le plugin Message Publisher depuis Plugins &gt; Topics.</p></li>
+<li><p>Ajouter le topic <code class="docutils literal notranslate"><span class="pre">/pen_target</span></code> de type <code class="docutils literal notranslate"><span class="pre">geometry_msgs/msg/Point</span></code>.</p></li>
+<li><p>Développer les champs du message et renseigner X, Y et Z.</p></li>
+<li><p>Enregistrer la perspective via Perspectives &gt; Export.</p></li>
+</ol>
+<p>Le fichier de perspective est enregistré sous
+<code class="docutils literal notranslate"><span class="pre">config/pentographe.perspective</span></code> dans <code class="docutils literal notranslate"><span class="pre">pentographe_description</span></code>.
+Cette configuration est commune à RViz et Gazebo. Elle est chargée par
+le fichier launch.</p>
+</section>
+<section id="creation-du-fichier-launch">
+<h3>4.8. Création du fichier launch<a class="headerlink" href="#creation-du-fichier-launch" title="Lien vers cette rubrique"></a></h3>
+<p>Le fichier <code class="docutils literal notranslate"><span class="pre">visualisation_rviz.launch.py</span></code> automatise le démarrage des
+composants précédents.</p>
+<p>Depuis le package <code class="docutils literal notranslate"><span class="pre">pentographe_description</span></code> :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/info_indus/info_indus_tutorial/ros2_ws/src/pentographe_description
+mkdir<span class="w"> </span>-p<span class="w"> </span>launch
+</pre></div>
+</div>
+<p>Le fichier est enregistré dans <code class="docutils literal notranslate"><span class="pre">launch/visualisation_rviz.launch.py</span></code>.</p>
+<section id="reutilisation-du-modele-geometrique-inverse">
+<h4>Réutilisation du modèle géométrique inverse<a class="headerlink" href="#reutilisation-du-modele-geometrique-inverse" title="Lien vers cette rubrique"></a></h4>
+<p>Le launch inclut <code class="docutils literal notranslate"><span class="pre">rviz_joint_state.launch.py</span></code> du package de cinématique
+avec <code class="docutils literal notranslate"><span class="pre">IncludeLaunchDescription</span></code>. Cela permet de réutiliser le calcul
+existant et les paramètres géométriques du modèle Creo.</p>
+</section>
+<section id="demarrage-du-noeud-de-conversion">
+<h4>Démarrage du nœud de conversion<a class="headerlink" href="#demarrage-du-noeud-de-conversion" title="Lien vers cette rubrique"></a></h4>
+<p>Le paramètre <code class="docutils literal notranslate"><span class="pre">mode</span></code> est fixé à <code class="docutils literal notranslate"><span class="pre">rviz</span></code> afin de publier les quatre angles
+sur <code class="docutils literal notranslate"><span class="pre">/joint_states</span></code>.</p>
+<div class="literal-block-wrapper docutils container" id="id8">
+<div class="code-block-caption"><span class="caption-text">visualisation_rviz.launch.py</span><a class="headerlink" href="#id8" title="Lien vers ce code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">parameters</span><span class="o">=</span><span class="p">[{</span><span class="s1">'mode'</span><span class="p">:</span> <span class="s1">'rviz'</span><span class="p">}]</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="lancement-des-interfaces">
+<h4>Lancement des interfaces<a class="headerlink" href="#lancement-des-interfaces" title="Lien vers cette rubrique"></a></h4>
+<p>RViz est démarré avec le fichier <code class="docutils literal notranslate"><span class="pre">pentographe.rviz</span></code> s’il existe.
+RQT est lancé avec la perspective <code class="docutils literal notranslate"><span class="pre">pentographe.perspective</span></code> si elle est
+disponible. Dans le cas contraire, les interfaces sont ouvertes sans ces
+configurations personnalisées.</p>
+</section>
+<section id="initialisation-du-pentographe">
+<h4>Initialisation du pentographe<a class="headerlink" href="#initialisation-du-pentographe" title="Lien vers cette rubrique"></a></h4>
+<p>Une temporisation de cinq secondes permet de laisser démarrer les nœuds
+avant de publier une première position cible.</p>
+<div class="literal-block-wrapper docutils container" id="id9">
+<div class="code-block-caption"><span class="caption-text">visualisation_rviz.launch.py (action d’initialisation)</span><a class="headerlink" href="#id9" title="Lien vers ce code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">TimerAction</span><span class="p">(</span>
+    <span class="n">period</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span>
+    <span class="n">actions</span><span class="o">=</span><span class="p">[</span><span class="n">ExecuteProcess</span><span class="p">(</span><span class="n">cmd</span><span class="o">=</span><span class="p">[</span>
+        <span class="s1">'ros2'</span><span class="p">,</span> <span class="s1">'topic'</span><span class="p">,</span> <span class="s1">'pub'</span><span class="p">,</span> <span class="s1">'--once'</span><span class="p">,</span> <span class="s1">'/pen_target'</span><span class="p">,</span>
+        <span class="s1">'geometry_msgs/msg/Point'</span><span class="p">,</span>
+        <span class="s1">'{x: 0.07, y: 0.15, z: 0.0}'</span>
+    <span class="p">])]</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<p>Cette temporisation est fixe : elle ne garantit pas à elle seule que tous
+les nœuds sont prêts. Si nécessaire, republier la cible depuis RQT.</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Code source complet du fichier visualisation_rviz.launch.py</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="linenos">  2</span>
+<span class="linenos">  3</span><span class="kn">from</span><span class="w"> </span><span class="nn">ament_index_python.packages</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_package_share_directory</span>
+<span class="linenos">  4</span>
+<span class="linenos">  5</span><span class="kn">from</span><span class="w"> </span><span class="nn">launch</span><span class="w"> </span><span class="kn">import</span> <span class="n">LaunchDescription</span>
+<span class="linenos">  6</span><span class="kn">from</span><span class="w"> </span><span class="nn">launch.actions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<span class="linenos">  7</span>    <span class="n">IncludeLaunchDescription</span><span class="p">,</span>
+<span class="linenos">  8</span>    <span class="n">ExecuteProcess</span><span class="p">,</span>
+<span class="linenos">  9</span>    <span class="n">TimerAction</span>
+<span class="linenos"> 10</span><span class="p">)</span>
+<span class="linenos"> 11</span><span class="kn">from</span><span class="w"> </span><span class="nn">launch.launch_description_sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">PythonLaunchDescriptionSource</span>
+<span class="linenos"> 12</span>
+<span class="linenos"> 13</span><span class="kn">from</span><span class="w"> </span><span class="nn">launch_ros.actions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
+<span class="linenos"> 14</span>
+<span class="linenos"> 15</span>
+<span class="linenos"> 16</span><span class="k">def</span><span class="w"> </span><span class="nf">generate_launch_description</span><span class="p">():</span>
+<span class="linenos"> 17</span>
+<span class="linenos"> 18</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 19</span>    <span class="c1"># CHEMINS DES PACKAGES</span>
+<span class="linenos"> 20</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 21</span>
+<span class="linenos"> 22</span>    <span class="n">description_dir</span> <span class="o">=</span> <span class="n">get_package_share_directory</span><span class="p">(</span>
+<span class="linenos"> 23</span>        <span class="s1">'pentographe_description'</span>
+<span class="linenos"> 24</span>    <span class="p">)</span>
+<span class="linenos"> 25</span>
+<span class="linenos"> 26</span>    <span class="n">kinematics_dir</span> <span class="o">=</span> <span class="n">get_package_share_directory</span><span class="p">(</span>
+<span class="linenos"> 27</span>        <span class="s1">'pentographe_kinematics'</span>
+<span class="linenos"> 28</span>    <span class="p">)</span>
+<span class="linenos"> 29</span>
+<span class="linenos"> 30</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 31</span>    <span class="c1"># CHARGEMENT DU MODELE URDF</span>
+<span class="linenos"> 32</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 33</span>
+<span class="linenos"> 34</span>    <span class="n">urdf_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+<span class="linenos"> 35</span>        <span class="n">description_dir</span><span class="p">,</span>
+<span class="linenos"> 36</span>        <span class="s1">'urdf'</span><span class="p">,</span>
+<span class="linenos"> 37</span>        <span class="s1">'pentographe.urdf'</span>
+<span class="linenos"> 38</span>    <span class="p">)</span>
+<span class="linenos"> 39</span>
+<span class="linenos"> 40</span>    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">urdf_file</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">fichier</span><span class="p">:</span>
+<span class="linenos"> 41</span>        <span class="n">robot_description</span> <span class="o">=</span> <span class="n">fichier</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="linenos"> 42</span>
+<span class="linenos"> 43</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 44</span>    <span class="c1"># CINEMATIQUE AVEC LES DIMENSIONS CREO</span>
+<span class="linenos"> 45</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 46</span>
+<span class="linenos"> 47</span>    <span class="n">kinematics</span> <span class="o">=</span> <span class="n">IncludeLaunchDescription</span><span class="p">(</span>
+<span class="linenos"> 48</span>        <span class="n">PythonLaunchDescriptionSource</span><span class="p">(</span>
+<span class="linenos"> 49</span>            <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+<span class="linenos"> 50</span>                <span class="n">kinematics_dir</span><span class="p">,</span>
+<span class="linenos"> 51</span>                <span class="s1">'launch'</span><span class="p">,</span>
+<span class="linenos"> 52</span>                <span class="s1">'rviz_joint_state.launch.py'</span>
+<span class="linenos"> 53</span>            <span class="p">)</span>
+<span class="linenos"> 54</span>        <span class="p">)</span>
+<span class="linenos"> 55</span>    <span class="p">)</span>
+<span class="linenos"> 56</span>
+<span class="linenos"> 57</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 58</span>    <span class="c1"># CONVERSION DES ANGLES - MODE RVIZ</span>
+<span class="linenos"> 59</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 60</span>
+<span class="linenos"> 61</span>    <span class="n">joint_bridge</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+<span class="linenos"> 62</span>        <span class="n">package</span><span class="o">=</span><span class="s1">'pentographe_description'</span><span class="p">,</span>
+<span class="linenos"> 63</span>        <span class="n">executable</span><span class="o">=</span><span class="s1">'joint_bridge'</span><span class="p">,</span>
+<span class="linenos"> 64</span>        <span class="n">name</span><span class="o">=</span><span class="s1">'joint_bridge'</span><span class="p">,</span>
+<span class="linenos"> 65</span>        <span class="n">parameters</span><span class="o">=</span><span class="p">[{</span><span class="s1">'mode'</span><span class="p">:</span> <span class="s1">'rviz'</span><span class="p">}],</span>
+<span class="linenos"> 66</span>        <span class="n">output</span><span class="o">=</span><span class="s1">'screen'</span>
+<span class="linenos"> 67</span>    <span class="p">)</span>
+<span class="linenos"> 68</span>
+<span class="linenos"> 69</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 70</span>    <span class="c1"># PUBLICATION DES TRANSFORMATIONS TF</span>
+<span class="linenos"> 71</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 72</span>
+<span class="linenos"> 73</span>    <span class="n">robot_state_publisher</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+<span class="linenos"> 74</span>        <span class="n">package</span><span class="o">=</span><span class="s1">'robot_state_publisher'</span><span class="p">,</span>
+<span class="linenos"> 75</span>        <span class="n">executable</span><span class="o">=</span><span class="s1">'robot_state_publisher'</span><span class="p">,</span>
+<span class="linenos"> 76</span>        <span class="n">parameters</span><span class="o">=</span><span class="p">[{</span>
+<span class="linenos"> 77</span>            <span class="s1">'robot_description'</span><span class="p">:</span> <span class="n">robot_description</span>
+<span class="linenos"> 78</span>        <span class="p">}],</span>
+<span class="linenos"> 79</span>        <span class="n">output</span><span class="o">=</span><span class="s1">'screen'</span>
+<span class="linenos"> 80</span>    <span class="p">)</span>
+<span class="linenos"> 81</span>
+<span class="linenos"> 82</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 83</span>    <span class="c1"># LANCEMENT DE RVIZ</span>
+<span class="linenos"> 84</span>    <span class="c1"># ==========================================</span>
+<span class="linenos"> 85</span>
+<span class="linenos"> 86</span>    <span class="n">rviz_config</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+<span class="linenos"> 87</span>        <span class="n">description_dir</span><span class="p">,</span>
+<span class="linenos"> 88</span>        <span class="s1">'config'</span><span class="p">,</span>
+<span class="linenos"> 89</span>        <span class="s1">'pentographe.rviz'</span>
+<span class="linenos"> 90</span>    <span class="p">)</span>
+<span class="linenos"> 91</span>
+<span class="linenos"> 92</span>    <span class="n">rviz</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+<span class="linenos"> 93</span>        <span class="n">package</span><span class="o">=</span><span class="s1">'rviz2'</span><span class="p">,</span>
+<span class="linenos"> 94</span>        <span class="n">executable</span><span class="o">=</span><span class="s1">'rviz2'</span><span class="p">,</span>
+<span class="linenos"> 95</span>        <span class="n">arguments</span><span class="o">=</span><span class="p">[</span><span class="s1">'-d'</span><span class="p">,</span> <span class="n">rviz_config</span><span class="p">]</span>
+<span class="linenos"> 96</span>        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">rviz_config</span><span class="p">)</span> <span class="k">else</span> <span class="p">[],</span>
+<span class="linenos"> 97</span>        <span class="n">output</span><span class="o">=</span><span class="s1">'screen'</span>
+<span class="linenos"> 98</span>    <span class="p">)</span>
+<span class="linenos"> 99</span>
+<span class="linenos">100</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">101</span>    <span class="c1"># LANCEMENT DE RQT</span>
+<span class="linenos">102</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">103</span>
+<span class="linenos">104</span>    <span class="n">rqt_config</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+<span class="linenos">105</span>        <span class="n">description_dir</span><span class="p">,</span>
+<span class="linenos">106</span>        <span class="s1">'config'</span><span class="p">,</span>
+<span class="linenos">107</span>        <span class="s1">'pentographe.perspective'</span>
+<span class="linenos">108</span>    <span class="p">)</span>
+<span class="linenos">109</span>
+<span class="linenos">110</span>    <span class="n">rqt</span> <span class="o">=</span> <span class="n">ExecuteProcess</span><span class="p">(</span>
+<span class="linenos">111</span>        <span class="n">cmd</span><span class="o">=</span><span class="p">[</span><span class="s1">'rqt'</span><span class="p">,</span> <span class="s1">'--perspective-file'</span><span class="p">,</span> <span class="n">rqt_config</span><span class="p">]</span>
+<span class="linenos">112</span>        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">rqt_config</span><span class="p">)</span> <span class="k">else</span> <span class="p">[</span><span class="s1">'rqt'</span><span class="p">],</span>
+<span class="linenos">113</span>        <span class="n">output</span><span class="o">=</span><span class="s1">'screen'</span>
+<span class="linenos">114</span>    <span class="p">)</span>
+<span class="linenos">115</span>
+<span class="linenos">116</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">117</span>    <span class="c1"># POSITION INITIALE DU STYLO</span>
+<span class="linenos">118</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">119</span>
+<span class="linenos">120</span>    <span class="n">initialisation</span> <span class="o">=</span> <span class="n">TimerAction</span><span class="p">(</span>
+<span class="linenos">121</span>        <span class="n">period</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span>
+<span class="linenos">122</span>        <span class="n">actions</span><span class="o">=</span><span class="p">[</span>
+<span class="linenos">123</span>            <span class="n">ExecuteProcess</span><span class="p">(</span>
+<span class="linenos">124</span>                <span class="n">cmd</span><span class="o">=</span><span class="p">[</span>
+<span class="linenos">125</span>                    <span class="s1">'ros2'</span><span class="p">,</span> <span class="s1">'topic'</span><span class="p">,</span> <span class="s1">'pub'</span><span class="p">,</span>
+<span class="linenos">126</span>                    <span class="s1">'--once'</span><span class="p">,</span>
+<span class="linenos">127</span>                    <span class="s1">'/pen_target'</span><span class="p">,</span>
+<span class="linenos">128</span>                    <span class="s1">'geometry_msgs/msg/Point'</span><span class="p">,</span>
+<span class="linenos">129</span>                    <span class="s1">'{x: 0.07, y: 0.15, z: 0.0}'</span>
+<span class="linenos">130</span>                <span class="p">],</span>
+<span class="linenos">131</span>                <span class="n">output</span><span class="o">=</span><span class="s1">'screen'</span>
+<span class="linenos">132</span>            <span class="p">)</span>
+<span class="linenos">133</span>        <span class="p">]</span>
+<span class="linenos">134</span>    <span class="p">)</span>
+<span class="linenos">135</span>
+<span class="linenos">136</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">137</span>    <span class="c1"># LANCEMENT GLOBAL</span>
+<span class="linenos">138</span>    <span class="c1"># ==========================================</span>
+<span class="linenos">139</span>
+<span class="linenos">140</span>    <span class="k">return</span> <span class="n">LaunchDescription</span><span class="p">([</span>
+<span class="linenos">141</span>        <span class="n">kinematics</span><span class="p">,</span>
+<span class="linenos">142</span>        <span class="n">joint_bridge</span><span class="p">,</span>
+<span class="linenos">143</span>        <span class="n">robot_state_publisher</span><span class="p">,</span>
+<span class="linenos">144</span>        <span class="n">rviz</span><span class="p">,</span>
+<span class="linenos">145</span>        <span class="n">rqt</span><span class="p">,</span>
+<span class="linenos">146</span>        <span class="n">initialisation</span>
+<span class="linenos">147</span>    <span class="p">])</span>
+</pre></div>
+</div>
+</div>
+</details></section>
+</section>
+<section id="configuration-du-package">
+<h3>4.9. Configuration du package<a class="headerlink" href="#configuration-du-package" title="Lien vers cette rubrique"></a></h3>
+<section id="configuration-de-setup-py">
+<h4>Configuration de setup.py<a class="headerlink" href="#configuration-de-setup-py" title="Lien vers cette rubrique"></a></h4>
+<p>Le fichier <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> installe les ressources nécessaires dans le
+répertoire partagé du package : URDF, meshes, launch et config.</p>
+<div class="literal-block-wrapper docutils container" id="id10">
+<div class="code-block-caption"><span class="caption-text">setup.py (ressources RViz dans data_files)</span><a class="headerlink" href="#id10" title="Lien vers ce code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'share'</span><span class="p">,</span> <span class="n">package_name</span><span class="p">,</span> <span class="s1">'urdf'</span><span class="p">),</span> <span class="n">glob</span><span class="p">(</span><span class="s1">'urdf/*.urdf'</span><span class="p">)),</span>
+<span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'share'</span><span class="p">,</span> <span class="n">package_name</span><span class="p">,</span> <span class="s1">'meshes'</span><span class="p">),</span> <span class="n">glob</span><span class="p">(</span><span class="s1">'meshes/*.dae'</span><span class="p">)),</span>
+<span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'share'</span><span class="p">,</span> <span class="n">package_name</span><span class="p">,</span> <span class="s1">'launch'</span><span class="p">),</span> <span class="n">glob</span><span class="p">(</span><span class="s1">'launch/*.launch.py'</span><span class="p">)),</span>
+<span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'share'</span><span class="p">,</span> <span class="n">package_name</span><span class="p">,</span> <span class="s1">'config'</span><span class="p">),</span> <span class="n">glob</span><span class="p">(</span><span class="s1">'config/*'</span><span class="p">)),</span>
+</pre></div>
+</div>
+</div>
+<p>Le nœud <code class="docutils literal notranslate"><span class="pre">joint_bridge</span></code> est déclaré dans les points d’entrée :</p>
+<div class="literal-block-wrapper docutils container" id="id11">
+<div class="code-block-caption"><span class="caption-text">setup.py</span><a class="headerlink" href="#id11" title="Lien vers ce code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">entry_points</span><span class="o">=</span><span class="p">{</span>
+    <span class="s1">'console_scripts'</span><span class="p">:</span> <span class="p">[</span>
+        <span class="s1">'joint_bridge = pentographe_description.joint_bridge:main'</span><span class="p">,</span>
+    <span class="p">],</span>
+<span class="p">},</span>
+</pre></div>
+</div>
+</div>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Code source complet de setup.py</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="linenos"> 2</span><span class="kn">from</span><span class="w"> </span><span class="nn">glob</span><span class="w"> </span><span class="kn">import</span> <span class="n">glob</span>
+<span class="linenos"> 3</span><span class="kn">from</span><span class="w"> </span><span class="nn">setuptools</span><span class="w"> </span><span class="kn">import</span> <span class="n">setup</span>
+<span class="linenos"> 4</span>
+<span class="linenos"> 5</span><span class="n">package_name</span> <span class="o">=</span> <span class="s1">'pentographe_description'</span>
+<span class="linenos"> 6</span>
+<span class="linenos"> 7</span><span class="n">setup</span><span class="p">(</span>
+<span class="linenos"> 8</span>    <span class="n">name</span><span class="o">=</span><span class="n">package_name</span><span class="p">,</span>
+<span class="linenos"> 9</span>    <span class="n">version</span><span class="o">=</span><span class="s1">'0.0.0'</span><span class="p">,</span>
+<span class="linenos">10</span>    <span class="n">packages</span><span class="o">=</span><span class="p">[</span><span class="n">package_name</span><span class="p">],</span>
+<span class="linenos">11</span>
+<span class="linenos">12</span>    <span class="n">data_files</span><span class="o">=</span><span class="p">[</span>
+<span class="linenos">13</span>        <span class="p">(</span><span class="s1">'share/ament_index/resource_index/packages'</span><span class="p">,</span>
+<span class="linenos">14</span>         <span class="p">[</span><span class="s1">'resource/'</span> <span class="o">+</span> <span class="n">package_name</span><span class="p">]),</span>
+<span class="linenos">15</span>
+<span class="linenos">16</span>        <span class="p">(</span><span class="s1">'share/'</span> <span class="o">+</span> <span class="n">package_name</span><span class="p">,</span>
+<span class="linenos">17</span>         <span class="p">[</span><span class="s1">'package.xml'</span><span class="p">]),</span>
+<span class="linenos">18</span>
+<span class="linenos">19</span>        <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'share'</span><span class="p">,</span> <span class="n">package_name</span><span class="p">,</span> <span class="s1">'urdf'</span><span class="p">),</span>
+<span class="linenos">20</span>         <span class="n">glob</span><span class="p">(</span><span class="s1">'urdf/*.urdf'</span><span class="p">)),</span>
+<span class="linenos">21</span>
+<span class="linenos">22</span>        <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'share'</span><span class="p">,</span> <span class="n">package_name</span><span class="p">,</span> <span class="s1">'meshes'</span><span class="p">),</span>
+<span class="linenos">23</span>         <span class="n">glob</span><span class="p">(</span><span class="s1">'meshes/*.dae'</span><span class="p">)),</span>
+<span class="linenos">24</span>
+<span class="linenos">25</span>        <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'share'</span><span class="p">,</span> <span class="n">package_name</span><span class="p">,</span> <span class="s1">'launch'</span><span class="p">),</span>
+<span class="linenos">26</span>         <span class="n">glob</span><span class="p">(</span><span class="s1">'launch/*.launch.py'</span><span class="p">)),</span>
+<span class="linenos">27</span>
+<span class="linenos">28</span>        <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'share'</span><span class="p">,</span> <span class="n">package_name</span><span class="p">,</span> <span class="s1">'config'</span><span class="p">),</span>
+<span class="linenos">29</span>         <span class="n">glob</span><span class="p">(</span><span class="s1">'config/*'</span><span class="p">)),</span>
+<span class="linenos">30</span>
+<span class="linenos">31</span>        <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'share'</span><span class="p">,</span> <span class="n">package_name</span><span class="p">,</span> <span class="s1">'sdf'</span><span class="p">),</span>
+<span class="linenos">32</span>         <span class="n">glob</span><span class="p">(</span><span class="s1">'sdf/*.sdf'</span><span class="p">)),</span>
+<span class="linenos">33</span>
+<span class="linenos">34</span>        <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'share'</span><span class="p">,</span> <span class="n">package_name</span><span class="p">,</span> <span class="s1">'worlds'</span><span class="p">),</span>
+<span class="linenos">35</span>         <span class="n">glob</span><span class="p">(</span><span class="s1">'worlds/*.sdf'</span><span class="p">)),</span>
+<span class="linenos">36</span>    <span class="p">],</span>
+<span class="linenos">37</span>
+<span class="linenos">38</span>    <span class="n">install_requires</span><span class="o">=</span><span class="p">[</span><span class="s1">'setuptools'</span><span class="p">],</span>
+<span class="linenos">39</span>    <span class="n">zip_safe</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="linenos">40</span>
+<span class="linenos">41</span>    <span class="n">maintainer</span><span class="o">=</span><span class="s1">'zilan'</span><span class="p">,</span>
+<span class="linenos">42</span>    <span class="n">maintainer_email</span><span class="o">=</span><span class="s1">'zilan.duman@insa-strasbourg.fr'</span><span class="p">,</span>
+<span class="linenos">43</span>
+<span class="linenos">44</span>    <span class="n">description</span><span class="o">=</span><span class="s1">'Description, visualisation et simulation du pantographe à cinq barres'</span><span class="p">,</span>
+<span class="linenos">45</span>
+<span class="linenos">46</span>    <span class="n">license</span><span class="o">=</span><span class="s1">'Apache-2.0'</span><span class="p">,</span>
+<span class="linenos">47</span>    <span class="n">tests_require</span><span class="o">=</span><span class="p">[</span><span class="s1">'pytest'</span><span class="p">],</span>
+<span class="linenos">48</span>
+<span class="linenos">49</span>    <span class="n">entry_points</span><span class="o">=</span><span class="p">{</span>
+<span class="linenos">50</span>        <span class="s1">'console_scripts'</span><span class="p">:</span> <span class="p">[</span>
+<span class="linenos">51</span>            <span class="s1">'joint_bridge = pentographe_description.joint_bridge:main'</span><span class="p">,</span>
+<span class="linenos">52</span>        <span class="p">],</span>
+<span class="linenos">53</span>    <span class="p">},</span>
+<span class="linenos">54</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details></section>
+<section id="configuration-de-package-xml">
+<h4>Configuration de package.xml<a class="headerlink" href="#configuration-de-package-xml" title="Lien vers cette rubrique"></a></h4>
+<p>Les dépendances nécessaires à la visualisation sont déclarées dans
+<code class="docutils literal notranslate"><span class="pre">package.xml</span></code>, notamment :</p>
+<div class="literal-block-wrapper docutils container" id="id12">
+<div class="code-block-caption"><span class="caption-text">package.xml</span><a class="headerlink" href="#id12" title="Lien vers ce code"></a></div>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;exec_depend&gt;</span>pentographe_kinematics<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="nt">&lt;exec_depend&gt;</span>robot_state_publisher<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="nt">&lt;exec_depend&gt;</span>rviz2<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="nt">&lt;exec_depend&gt;</span>rqt_gui<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="nt">&lt;exec_depend&gt;</span>rqt_publisher<span class="nt">&lt;/exec_depend&gt;</span>
+</pre></div>
+</div>
+</div>
+<p>Les dépendances ROS 2 nécessaires aux messages et au lancement sont
+également déclarées dans le fichier complet.</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Code source complet de package.xml</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="cp">&lt;?xml version="1.0"?&gt;</span>
+<span class="linenos"> 2</span><span class="cp">&lt;?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?&gt;</span>
+<span class="linenos"> 3</span>
+<span class="linenos"> 4</span><span class="nt">&lt;package</span><span class="w"> </span><span class="na">format=</span><span class="s">"3"</span><span class="nt">&gt;</span>
+<span class="linenos"> 5</span>
+<span class="linenos"> 6</span><span class="w">  </span><span class="nt">&lt;name&gt;</span>pentographe_description<span class="nt">&lt;/name&gt;</span>
+<span class="linenos"> 7</span><span class="w">  </span><span class="nt">&lt;version&gt;</span>0.0.0<span class="nt">&lt;/version&gt;</span>
+<span class="linenos"> 8</span>
+<span class="linenos"> 9</span><span class="w">  </span><span class="nt">&lt;description&gt;</span>
+<span class="linenos">10</span><span class="w">    </span>Description,<span class="w"> </span>visualisation<span class="w"> </span>et<span class="w"> </span>simulation<span class="w"> </span>du<span class="w"> </span>pantographe<span class="w"> </span>à<span class="w"> </span>cinq<span class="w"> </span>barres
+<span class="linenos">11</span><span class="w">  </span><span class="nt">&lt;/description&gt;</span>
+<span class="linenos">12</span>
+<span class="linenos">13</span><span class="w">  </span><span class="nt">&lt;maintainer</span><span class="w"> </span><span class="na">email=</span><span class="s">"zilan.duman@insa-strasbourg.fr"</span><span class="nt">&gt;</span>zilan<span class="nt">&lt;/maintainer&gt;</span>
+<span class="linenos">14</span><span class="w">  </span><span class="nt">&lt;license&gt;</span>Apache-2.0<span class="nt">&lt;/license&gt;</span>
+<span class="linenos">15</span>
+<span class="linenos">16</span><span class="w">  </span><span class="cm">&lt;!-- Outils ROS2 --&gt;</span>
+<span class="linenos">17</span><span class="w">  </span><span class="nt">&lt;depend&gt;</span>rclpy<span class="nt">&lt;/depend&gt;</span>
+<span class="linenos">18</span><span class="w">  </span><span class="nt">&lt;depend&gt;</span>ament_index_python<span class="nt">&lt;/depend&gt;</span>
+<span class="linenos">19</span><span class="w">  </span><span class="nt">&lt;depend&gt;</span>launch<span class="nt">&lt;/depend&gt;</span>
+<span class="linenos">20</span><span class="w">  </span><span class="nt">&lt;depend&gt;</span>launch_ros<span class="nt">&lt;/depend&gt;</span>
+<span class="linenos">21</span>
+<span class="linenos">22</span><span class="w">  </span><span class="cm">&lt;!-- Messages ROS2 --&gt;</span>
+<span class="linenos">23</span><span class="w">  </span><span class="nt">&lt;depend&gt;</span>geometry_msgs<span class="nt">&lt;/depend&gt;</span>
+<span class="linenos">24</span><span class="w">  </span><span class="nt">&lt;depend&gt;</span>sensor_msgs<span class="nt">&lt;/depend&gt;</span>
+<span class="linenos">25</span><span class="w">  </span><span class="nt">&lt;depend&gt;</span>std_msgs<span class="nt">&lt;/depend&gt;</span>
+<span class="linenos">26</span>
+<span class="linenos">27</span><span class="w">  </span><span class="cm">&lt;!-- Cinematique --&gt;</span>
+<span class="linenos">28</span><span class="w">  </span><span class="nt">&lt;exec_depend&gt;</span>pentographe_kinematics<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="linenos">29</span>
+<span class="linenos">30</span><span class="w">  </span><span class="cm">&lt;!-- Visualisation RViz --&gt;</span>
+<span class="linenos">31</span><span class="w">  </span><span class="nt">&lt;exec_depend&gt;</span>robot_state_publisher<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="linenos">32</span><span class="w">  </span><span class="nt">&lt;exec_depend&gt;</span>rviz2<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="linenos">33</span>
+<span class="linenos">34</span><span class="w">  </span><span class="cm">&lt;!-- Simulation Gazebo --&gt;</span>
+<span class="linenos">35</span><span class="w">  </span><span class="nt">&lt;exec_depend&gt;</span>ros_gz_sim<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="linenos">36</span><span class="w">  </span><span class="nt">&lt;exec_depend&gt;</span>ros_gz_bridge<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="linenos">37</span>
+<span class="linenos">38</span><span class="w">  </span><span class="cm">&lt;!-- Interface RQT --&gt;</span>
+<span class="linenos">39</span><span class="w">  </span><span class="nt">&lt;exec_depend&gt;</span>rqt_gui<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="linenos">40</span><span class="w">  </span><span class="nt">&lt;exec_depend&gt;</span>rqt_topic<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="linenos">41</span><span class="w">  </span><span class="nt">&lt;exec_depend&gt;</span>rqt_publisher<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="linenos">42</span><span class="w">  </span><span class="nt">&lt;exec_depend&gt;</span>rqt_plot<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="linenos">43</span>
+<span class="linenos">44</span><span class="w">  </span><span class="cm">&lt;!-- Tests --&gt;</span>
+<span class="linenos">45</span><span class="w">  </span><span class="nt">&lt;test_depend&gt;</span>ament_copyright<span class="nt">&lt;/test_depend&gt;</span>
+<span class="linenos">46</span><span class="w">  </span><span class="nt">&lt;test_depend&gt;</span>ament_flake8<span class="nt">&lt;/test_depend&gt;</span>
+<span class="linenos">47</span><span class="w">  </span><span class="nt">&lt;test_depend&gt;</span>ament_pep257<span class="nt">&lt;/test_depend&gt;</span>
+<span class="linenos">48</span><span class="w">  </span><span class="nt">&lt;test_depend&gt;</span>python3-pytest<span class="nt">&lt;/test_depend&gt;</span>
+<span class="linenos">49</span>
+<span class="linenos">50</span><span class="w">  </span><span class="nt">&lt;export&gt;</span>
+<span class="linenos">51</span><span class="w">    </span><span class="nt">&lt;build_type&gt;</span>ament_python<span class="nt">&lt;/build_type&gt;</span>
+<span class="linenos">52</span><span class="w">  </span><span class="nt">&lt;/export&gt;</span>
+<span class="linenos">53</span>
+<span class="linenos">54</span><span class="nt">&lt;/package&gt;</span>
+</pre></div>
+</div>
+</div>
+</details><p>Après modification de ces fichiers, recompiler le package en suivant la
+procédure présentée dans la partie 3.1.</p>
+</section>
+</section>
 </section>
 </section>
 
