@@ -16,10 +16,10 @@
 pilote_moteurs:
   ros__parameters:
     moteur_gauche:
-      id: 0          # identifiant Dynamixel, à relever
-      q0_deg: 0.0    # angle du bras à la position moteur 0, à mesurer
+      id: 1          # identifiant Dynamixel, à relever
+      q0_deg: 90.0    # angle du bras à la position moteur 0, à mesurer
       s: 1           # sens de rotation : +1 ou -1, à déterminer
     moteur_droit:
-      id: 0
-      q0_deg: 0.0
+      id: 2
+      q0_deg: 90.0
       s: 1
