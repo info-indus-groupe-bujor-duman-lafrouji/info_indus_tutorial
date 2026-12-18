@@ -100,18 +100,13 @@ carte : les deux sorties vidéo **micro-HDMI** et l'entrée d'alimentation
 
    Étiquette de l'alimentation du Raspberry Pi (27 W USB-C, 5,1 V / 5,0 A).
 
-.. note::
-
-   À compléter au prochain accès au robot : la quantité de RAM, le système
-   installé (Ubuntu 24.04 attendu) et la version de ROS 2
-   (``lsb_release -a`` ; ``printenv ROS_DISTRO``).
 
 Interface et alimentation Dynamixel
 ===================================
 
 Les moteurs sont pilotés par une interface **U2D2** (ROBOTIS) associée à une
 **U2D2 Power Hub Board**. Le mains arrive par une prise IEC sur le boîtier ; un
-interrupteur permet de couper l'alimentation des moteurs.
+interrupteur permet de couper l'alimentation des moteurs.Néanmoins on remarqu'il manque un câble pour relier la raspberrypi et l'interface U2D2.
 
 .. figure:: resources/img/boitier_dynamixel.jpg
    :align: center
@@ -137,7 +132,8 @@ Moteurs
 =======
 
 Les deux articulations actives (:math:`A_1` et :math:`A_5`) sont entraînées par
-des servomoteurs **Dynamixel AX-12A**.
+des servomoteurs **Dynamixel AX-12A**. On note que chaque moteur possède un identifiant que nous allons devoir connaître pour communiquer avec cer derniers. 
+Après quelques tests, qui seront détaillés par la suite, on constate que l'id du moteur de gauche est 1 et celui de droite le 2. 
 
 * Documentation : `Dynamixel AX-12A <https://emanual.robotis.com/docs/en/dxl/ax/ax-12a/>`__
 
@@ -164,10 +160,6 @@ des servomoteurs **Dynamixel AX-12A**.
    toutes les positions du crayon ne sont pas atteignables. Voir
    :ref:`l'espace de travail et les singularités <dynamique>`.
 
-.. note::
-
-   À compléter : les identifiants (ID) des deux moteurs et le débit réellement
-   configuré, à relever avec le logiciel une fois le Raspberry Pi accessible.
 
 Récapitulatif des alimentations
 ===============================

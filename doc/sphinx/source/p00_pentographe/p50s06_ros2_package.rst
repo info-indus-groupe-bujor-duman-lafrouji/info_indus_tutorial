@@ -158,12 +158,12 @@ le sens de rotation. Ces valeurs se règlent dans ``config/calibration.yaml`` :
    pilote_moteurs:
      ros__parameters:
        moteur_gauche:
-         id: 0          # identifiant Dynamixel, à relever
-         q0_deg: 0.0    # angle du bras à la position moteur 0, à mesurer
+         id: 1          # identifiant Dynamixel, à relever
+         q0_deg: 90    # angle du bras à la position moteur 0, à mesurer
          s: 1           # sens de rotation : +1 ou -1
        moteur_droit:
-         id: 0
-         q0_deg: 0.0
+         id: 2
+         q0_deg: 90
          s: 1
 
 À quoi sert concrètement cette calibration
@@ -189,6 +189,8 @@ le crayon est au bout d'un bras d'environ 200 mm, un pas déplace la pointe de :
 Le crayon ne peut donc pas être positionné plus finement que de l'ordre du
 millimètre. Cette limite, avec la qualité de la calibration, détermine la
 précision des dessins réalisables.
+
+
 
 .. note::
 

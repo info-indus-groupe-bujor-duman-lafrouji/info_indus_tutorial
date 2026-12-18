@@ -108,8 +108,90 @@ git les ignore donc automatiquement. Si vous ajoutez un outil qui génère de
 nouveaux fichiers temporaires, ajoutez-les à ``.gitignore`` plutôt que de les
 committer.
 
-.. note::
+Utilisation des Moteurs 
+==================================
 
-   À compléter au prochain accès au robot : les tests du nœud ROS 2 lui-même
-   (vérifier qu'il publie bien sur ``joint_commands`` quand il reçoit un point
-   sur ``pen_target``), à exécuter une fois ROS disponible.
+Afin d'effectuer les tests nécessaires, on cherche à communiquer des commandes simples aux moteurs présents sur la maquette.
+Néanmoins, certaines étapes sont nécessaires préalablement lorsqu'on utilise des moteurs dynamixel : 
+
+* On crée un nouveau répertoire de travail 
+
+.. code-block:: bash
+
+   mkdir -p ~/robotis_ws/src
+
+* Puis on se place dans ce dernier pour pouvoir clôner le dépôt ``DynamixelSDK``: 
+
+.. code-block:: bash
+
+   git clone -b humble-devel https://github.com/ROBOTIS-GIT/DynamixelSDK
+
+* Après avoir vérifié l'installations des packages ROS2, on va chercher à configuer et construire le projet:
+
+On se place dans ``robotis_ws`` : 
+
+.. code-block:: bash
+
+   colcon build --symlink-install
+   source install/setup.bash
+
+* Pour accéder aux ports séries, on doit ajoutet l'utilisateur au groupe ``dialout`` :
+
+.. code-block:: bash
+
+   sudo usermod -aG dialout <linux_account>
+
+* On modifie le document : src > DynamixelSDK > dynamixel_sdk_examples > src > read_write_node.cpp
+
+
+.. code-block:: bash
+
+   // Control table address for X series (except XL-320)
+    #define ADDR_OPERATING_MODE 255
+    #define ADDR_TORQUE_ENABLE 24
+    #define ADDR_GOAL_POSITION 30
+    #define ADDR_PRESENT_POSITION 36
+
+* On modifie également la ligne 49 pour adapteur à la bonne version du protocole :``#define PROTOCOL_VERSION 1.0``
+
+* On adapte aussi la valeur du baudrate à 115200 au sein du même fichier.
+
+* Synthèse des commandes pour lancer un programme : 
+
+.. code-block:: bash
+
+    source ~/robotis_ws/install/setup.bash
+    source ~/info_indus/install/setup.bash
+
+    cd ~/info_indus/info_indus_tutorial/ros2_ws/src/pentographe_kinematics
+
+    ros2 launch "$PWD/launch/mouvement_maquette.launch.py" enable_motors:=true
+
+
+* Faire bouger la maquette (dans un second terminal):
+
+.. code-block:: bash
+    source ~/robotis_ws/install/setup.bash
+    source ~/info_indus/install/setup.bash
+
+* Afin de tester un déplacement entre un point A et E choisit, on réaliser les commandes suivantes : 
+
+Point A (-40mm, 150mm): 
+.. code-block:: bash
+    ros2 topic pub --once /pen_target geometry_msgs/msg/Point "{x: -0.04, y: 0.15, z: 0.0}"
+
+Point E (10mm, 210mm):
+.. code-block:: bash
+    ros2 topic pub --once /pen_target geometry_msgs/msg/Point "{x: 0.01, y: 0.21, z: 0.0}"
+
+
+Démonstration vidéo
+-------------------
+
+.. raw:: html
+
+   <video controls width="100%">
+     <source src="../_static/video_indus.mp4" type="video/mp4">
+     Votre navigateur ne supporte pas la lecture vidéo HTML5.
+   </video>
+

@@ -121,9 +121,6 @@ Charger l'environnement du workspace :
 
    source install/setup.bash
 
-.. note::
-
-   Adapter le chemin du dépôt Git à son emplacement sur la machine utilisée.
 
 3.2. Lancement de la visualisation
 ----------------------------------

@@ -75,11 +75,6 @@ latéralement de 26 mm. Par rapport à :math:`A_3`, cela donne :
 
 Ces valeurs sont utilisées dans les :ref:`modèles géométriques <kinematics>`.
 
-.. note::
-
-   Reste à compléter au prochain accès au robot : la hauteur de la pointe du
-   crayon, la présence éventuelle d'un mécanisme de levée du crayon, les butées
-   mécaniques des deux bras et la position de la zone de dessin dans le repère.
 
 Liaisons
 ========
